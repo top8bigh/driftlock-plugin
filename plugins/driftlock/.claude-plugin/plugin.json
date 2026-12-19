@@ -1,0 +1,8 @@
+{
+  "name": "driftlock",
+  "description": "Prove work is done, build a verification skill for any project, and report to the owner in plain language.",
+  "author": {
+    "name": "DriftLock"
+  },
+  "repository": "https://github.com/top8bigh/driftlock-plugin"
+}
