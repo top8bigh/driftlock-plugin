@@ -58,5 +58,5 @@ Updates do not arrive on their own. Start a new session afterwards.
 - The three rulebooks show Claude as the builder and the Codex CLI as the reviewer; the roles
   matter, not the brands. A reviewer that cannot load a plugin reads the same files from
   `plugins/driftlock/skills/`.
-- A personal project, shared as it is. The install steps have been run on Windows. No license
-  has been chosen yet.
+- A personal project, shared as it is, under the MIT license: see [LICENSE](LICENSE). The
+  install steps have been run on Windows.

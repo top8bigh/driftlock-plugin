@@ -4,5 +4,6 @@
   "author": {
     "name": "DriftLock"
   },
-  "repository": "https://github.com/top8bigh/driftlock-plugin"
+  "repository": "https://github.com/top8bigh/driftlock-plugin",
+  "license": "MIT"
 }
