@@ -30,6 +30,15 @@ destructive or irreversible step still needs what the project requires for it.
 | What must be in place first | 7 |
 | What does not change | 8 |
 
+## Setting up the `.agents/` folder
+
+Starter copies of the handoff files are in `spine/` next to this page: `ask_codex.py`,
+`CODEX_BRIEF.md`, `REQUEST_TEMPLATE.md` and a README with the set-up steps. Copy them into a
+repository only when the owner asks for the reviewer handoff there. `ask_codex.py` needs the Codex
+CLI installed and signed in; it runs the reviewer read-only and never overwrites a saved answer.
+
+## Words
+
 The rulebook names no particular project. It speaks of a builder and a reviewer, and of sandbox
 and production-posture projects; its opening note defines those words. Its `[[links]]` name the
 other two rulebooks, which are `/driftlock:operating-framework` and `/driftlock:reviewer-brief`.

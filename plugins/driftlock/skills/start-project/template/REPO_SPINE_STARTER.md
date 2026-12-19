@@ -1,9 +1,9 @@
-# Repo Spine Starter (code repo, not the vault)
+# Repo Spine Starter (the code repository, not this notes folder)
 
 The agentic loop ([AGENTIC_ENGINEERING_LOOP.md](AGENTIC_ENGINEERING_LOOP.md)) runs from a small set of files that live in the
-CODE repo, not in this vault. When you create `{{REPO_PATH}}`, scaffold these so the
-scope -> build -> review -> commit loop works from day one. Easiest path: copy them from a mature
-project and adjust the paths/specifics.
+CODE repository, not in this notes folder. When you create `{{REPO_PATH}}`, scaffold these so
+the scope -> build -> review -> commit loop works from day one. The `.agents/` files have ready
+starter copies (see below); the rest are short and written for the project.
 
 ## Files to create in the repo root
 - **AGENTS.md** - the durable rulebook: roles (Claude builds / Codex reviews / Owner decides), the
@@ -23,8 +23,10 @@ project and adjust the paths/specifics.
   does. Number requests per kind (scope / diff / risk / qa / audit); in a multi-session repo, watch for
   id collisions. `CODEX_BRIEF.md` should also define owner-facing Claude-context replies:
   summarize what happened, say whether a manual smoke is required now, then give the exact
-  copy-pasteable message for Claude. Use the structure above as the reference; do not depend on a
-  private local project path.
+  copy-pasteable message for Claude. Starter copies of `ask_codex.py`, `CODEX_BRIEF.md` and
+  `REQUEST_TEMPLATE.md`, with set-up steps, ship with the DriftLock plugin: in Claude Code,
+  `/driftlock:engineering-loop` finds them; in the plugin's public repository they are in the
+  `engineering-loop` skill's `spine/` folder.
 - **BACKLOG.md** - the machine-readable queue: each row has `id` / `priority` / `mode (AFK|HUMAN)` /
   `blocked_by` / `item`. The loop picks the highest-priority unblocked **AFK** row and never
   auto-starts a **HUMAN** row. HUMAN means owner-gated (decision, live-smoke, deploy, destructive data

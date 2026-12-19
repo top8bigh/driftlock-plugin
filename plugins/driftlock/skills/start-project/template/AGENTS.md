@@ -7,7 +7,7 @@ This is the tool-neutral agent entrypoint for the project folder.
 If the project files still contain `{{PLACEHOLDERS}}`, do not treat them as established project
 facts. Read [START_WITH_AI.md](START_WITH_AI.md) and use the owner's current plain-English project
 description to create a separate working folder, initialize the eight core project files named
-there, and personalize `AGENT_SESSION_PROMPTS.md`. Never overwrite the uploaded clean master.
+there, and personalize `AGENT_SESSION_PROMPTS.md`. Never edit the starter files themselves.
 
 ## Normal state
 

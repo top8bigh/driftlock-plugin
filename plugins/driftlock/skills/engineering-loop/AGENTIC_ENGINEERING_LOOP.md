@@ -113,8 +113,8 @@ the owner copying messages between two chats.
   read-only and never edits the files the builder is building; any spike is throwaway, never the
   committed implementation.
 - **Hygiene.** Request/response instances are gitignored (working artifacts); the convention files
-  (README, CODEX_BRIEF, REQUEST_TEMPLATE, ask_codex.py) are tracked and portable. They are
-  small and written once per repository; a new project's `REPO_SPINE_STARTER` describes each.
+  (README, CODEX_BRIEF, REQUEST_TEMPLATE, ask_codex.py) are tracked and portable. Starter
+  copies ship in the `spine/` folder next to this rulebook; its README says how to set them up.
 
 Every framework gate and role is unchanged - this only automates the relay the owner carried by hand.
 

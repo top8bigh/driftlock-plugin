@@ -70,14 +70,15 @@ In a terminal:
 
 1. Type `/driftlock:start-project` and describe the idea in two or three plain sentences, for
    example: "A simple page where our running club can see this month's routes."
-2. Answer Claude's questions. It should ask only what it cannot work out itself.
-   Expected: a new project folder with 15 files, including `ROADMAP.md` with the first few
-   steps written for their idea.
+2. Claude makes a new project folder and lists the questions only they can answer.
+   Expected: a folder with 15 files, including `ROADMAP.md` with the first few steps written
+   for their idea.
 3. Open `ROADMAP.md` together and read the first step aloud. If it does not match what they
    meant, tell Claude so in plain words and let it correct the file.
 
 Tell them the one habit that matters: when Claude says something is done, ask it to
-"prove it". That runs `/driftlock:prove-it`.
+"prove it". That runs `/driftlock:prove-it`. For the steps after that, `GUIDE.md` in this folder
+walks through a whole first project.
 
 ## If something goes wrong
 

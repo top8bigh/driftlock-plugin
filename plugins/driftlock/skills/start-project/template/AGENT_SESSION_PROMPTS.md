@@ -10,9 +10,12 @@ Copy/paste these into your AI assistant.
   access, git, and in some cases a separate builder agent and reviewer agent. Use them only when that
   workflow fits your project. They are NOT the general session-start route.
 
-## 0. Start from a plain-language idea (run once with the starter ZIP attached)
+## 0. Start from a plain-language idea (run once)
+
+In Claude Code with the DriftLock plugin, type `/driftlock:start-project` and your idea instead.
+With any other assistant, give it the 15 starter files and send:
 ```text
-Inspect the attached DriftLock starter ZIP and follow START_WITH_AI.md. Create the initialized project
+Follow START_WITH_AI.md in the DriftLock starter files I gave you. Create the initialized project
 folder or downloadable project ZIP it specifies. Here is my project:
 
 {{DESCRIBE THE PROJECT IN YOUR OWN WORDS}}
@@ -22,7 +25,7 @@ folder or downloadable project ZIP it specifies. Here is my project:
 
 Choose your route first:
 
-- **File-aware AI (intended ongoing route):** open your renamed working folder with the assistant.
+- **File-aware AI (intended ongoing route):** open your project folder with the assistant.
 - **Browser / chat-only AI (fallback):** start a new chat and attach your eight project files -
   AGENTS.md, CLAUDE.md, SOUL.md, ROADMAP.md, DECISIONS.md, OPEN_QUESTIONS.md, BATCH_LOG.md, and
   REVIEW_NOTES.md. Do not rely on a new chat retaining prior attachments or complete context.
@@ -57,9 +60,9 @@ repo's posture); production deploys + live-smoke stay owner-cleared. Ground and 
 brief, then wait.
 ```
 
-### Standing parameters for the advanced coding workflow (follow unless this project's vault/repo overrides)
+### Standing parameters for the advanced coding workflow (follow unless this project's notes or repo override them)
 - Read first, act second. Brief before any change; never start work unprompted.
-- Source of truth: vault = intent & decisions; git/code = state. On conflict, trust state and flag it.
+- Source of truth: project notes = intent & decisions; git/code = state. On conflict, trust state and flag it.
 - Durable-doc edits are SURGICAL + CANONICAL: assume multi-session; append/patch (don't rewrite); one
   fact in one place; keep the state/roadmap doc current as material facts change.
 - Technical decisions with a verifiable right answer route to Codex/review. Owner decisions are
@@ -79,13 +82,13 @@ Start a {{PROJECT_NAME}} session. Before ANY work - no scoping, code, or edits -
 RECONCILE against reality, then STOP and brief me. Follow the Standing parameters above.
 
 GROUND (read what exists; state/roadmap first, then the rest):
-  Projects/{{PROJECT_NAME}}/ AGENTS.md, CLAUDE.md, SOUL.md, ROADMAP.md, DECISIONS.md, OPEN_QUESTIONS.md,
-    BATCH_LOG.md, REVIEW_NOTES.md, plus SAAS_READINESS_AUDIT.md / SELF_SERVE_ONBOARDING.md if present
-  the repo at {{REPO_PATH}}: AGENTS.md + any .agents/ handoff convention (these override generic behavior)
+  this project folder: AGENTS.md, CLAUDE.md, SOUL.md, ROADMAP.md, DECISIONS.md, OPEN_QUESTIONS.md,
+    BATCH_LOG.md, REVIEW_NOTES.md, plus any project-specific audit notes
+  the code repository named in CLAUDE.md, if any: AGENTS.md + any .agents/ handoff convention (these override generic behavior)
   your auto-memory for this project
   git: branch, HEAD vs origin, clean/dirty tree, recent commits
 
-RECONCILE: the vault states INTENT; git + code state REALITY. Where they disagree, trust the code/git
+RECONCILE: the project notes state INTENT; git + code state REALITY. Where they disagree, trust the code/git
 and FLAG the drift (the repo may be multi-session). Follow PROJECT_OPERATING_FRAMEWORK.md.
 
 BRIEF me, then wait: WHERE (branch / tip / clean-or-dirty), DONE (last 1-3 slices), IN FLIGHT,
@@ -102,7 +105,7 @@ runtime behavior changed, and the diff. Return a structured GREENLIGHT or HOLD w
 
 ## 4. ADVANCED (file-aware coding projects): close-session reconciliation
 ```text
-Code work is done for now. Reconcile the vault against reality: BATCH_LOG.md, ROADMAP.md,
+Code work is done for now. Reconcile the project notes against reality: BATCH_LOG.md, ROADMAP.md,
 DECISIONS.md, OPEN_QUESTIONS.md, REVIEW_NOTES.md, and any project-specific docs should already have
 been updated when material facts changed. Patch any drift now, keep it short and factual, and do not
 paste transcripts.

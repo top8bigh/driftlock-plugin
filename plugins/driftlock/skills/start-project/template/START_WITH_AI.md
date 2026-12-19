@@ -1,17 +1,21 @@
 # Start With AI
 
-This file is the executable onboarding contract inside the DriftLock starter ZIP. When a user
-attaches that ZIP and describes a project in plain English, inspect this file and initialize a new,
-ready-to-use project folder without making the user perform a manual template workflow.
+This file is the contract an AI assistant follows to turn these 15 starter files and a
+plain-English project description into a new, ready-to-use project folder, without making the user
+fill in a template.
 
 ## For You
 
-1. Start a new chat or task with an AI assistant that accepts ZIP attachments.
-2. Attach the complete `DriftLock-Friend-Starter.zip` file.
+The easy route is Claude Code with the DriftLock plugin: type `/driftlock:start-project` and
+describe your idea. Any other AI assistant that can read files works too:
+
+1. Start a new chat or task with the assistant.
+2. Give it all 15 starter files: open it on the folder that holds them, or attach them (or a ZIP of
+   them) to the chat.
 3. Describe your project normally. Do not fill out a form. You can write a few sentences, a rough
    brain dump, or a voice-transcribed note. Mention anything that is already fixed, such as a
    budget, deadline, privacy boundary, stack, or rule you will not bend.
-4. The AI should create a new project folder and initialize eight complete core files: `AGENTS.md`,
+4. The assistant should create a new project folder and initialize eight complete core files: `AGENTS.md`,
    `CLAUDE.md`, `SOUL.md`, `ROADMAP.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `BATCH_LOG.md`, and
    `REVIEW_NOTES.md`. It should also personalize `AGENT_SESSION_PROMPTS.md` for the new project while
    preserving the reusable AIPOS guidance.
@@ -26,23 +30,22 @@ I want to start a DriftLock project. Here is the idea: [describe it in your own 
 
 ## Instructions For The AI
 
-When the starter ZIP is attached, treat its contents and the user's current description as the
+When the starter files are provided, treat them and the user's current description as the
 complete first-session packet. Execute the following bootstrap before proposing project work.
 
 ### Bootstrap the working folder
 
-1. Inspect the archive and read `START_WITH_AI.md` before interpreting any template placeholders as
-   project facts.
+1. Read `START_WITH_AI.md` before interpreting any template placeholder as a project fact.
 2. Derive a short filesystem-safe project name from a name the user supplied. If no name was
    supplied, derive a neutral descriptive name from the stated goal and label that naming choice as
    an AI recommendation, not an owner decision.
-3. Create a new working folder with that name. Never initialize in the archive extraction directory,
-   overwrite an existing folder, or modify the uploaded clean master. If the intended name already
+3. Create a new working folder with that name. Never initialize inside the folder that holds the
+   starter files, overwrite an existing folder, or modify the starter files themselves. If the intended name already
    exists, choose a non-destructive suffixed name and report it.
 4. Copy all 15 starter files into the new working folder. Keep every file at the folder root.
 5. Replace the eight core project files from the templates below. Personalize
-   `AGENT_SESSION_PROMPTS.md` by replacing project-name and known path variables while preserving its
-   reusable prompt library. Preserve the other six reusable operating files unless a relative link
+   `AGENT_SESSION_PROMPTS.md` by replacing project-name and known path variables and marking
+   prompt 0 done, while preserving prompts 1 to 5. Preserve the other six reusable operating files unless a relative link
    must be repaired.
 6. Validate the initialized folder before reporting success: all 15 expected files exist at the
    root; the eight core files contain no `{{...}}` placeholders or template-only comments; internal
@@ -60,7 +63,9 @@ complete first-session packet. Execute the following bootstrap before proposing 
   plus the personalized `AGENT_SESSION_PROMPTS.md` as downloadable artifacts or fenced file bodies.
   Never claim that a folder or archive was created when it was not.
 
-- Use only the attached archive contents and the user's current-chat description. Do not rely on account memory,
+### Rules for every route
+
+- Use only the starter files and the user's current-chat description. Do not rely on account memory,
   previous chats, inferred location, profile data, or outside research unless the user explicitly
   asks for it.
 - Do not make the user fill in a questionnaire. Draft from their plain-language explanation.
@@ -90,10 +95,10 @@ complete first-session packet. Execute the following bootstrap before proposing 
   every assistant. Do not duplicate durable project facts between them.
 - Initialize `BATCH_LOG.md` and `REVIEW_NOTES.md` without inventing shipped work, completed checks,
   incidents, or project-specific risks. Universal safety rules may be retained as standing checks.
-- Preserve and use the reusable `AIPOS.md`, `PROJECT_OPERATING_FRAMEWORK.md`,
-  `AGENTIC_ENGINEERING_LOOP.md`, `CODEX_REVIEWER_BRIEF.md`, `AGENT_SESSION_PROMPTS.md`, and
-  `REPO_SPINE_STARTER.md` files from the archive. Only `AGENT_SESSION_PROMPTS.md` is personalized;
-  keep the other reusable files unchanged unless a relative link must be repaired.
+- Keep the six reusable files `AIPOS.md`, `PROJECT_OPERATING_FRAMEWORK.md`,
+  `AGENTIC_ENGINEERING_LOOP.md`, `CODEX_REVIEWER_BRIEF.md`, `REPO_SPINE_STARTER.md`, and
+  `START_WITH_AI.md` unchanged unless a relative link must be repaired. Only
+  `AGENT_SESSION_PROMPTS.md` is personalized.
 
 ## Generate These Eight Core Files
 
@@ -111,6 +116,8 @@ files. Read [AIPOS.md](AIPOS.md) for the operating loop when that file is availa
 
 Keep this file as a concise router. Put project facts and operating detail in `CLAUDE.md` and the
 durable memory files so multiple agent tools inherit one source of truth.
+
+[START_WITH_AI.md](START_WITH_AI.md) records how this folder was set up. Never run it again here.
 ~~~~
 
 ### `SOUL.md`
@@ -159,9 +166,9 @@ none, add no bullet here.}}
 - A published claim vs. actual project behavior -> the claim must be true, or it comes down.
 - A sandbox win vs. real-user readiness -> name them separately.
 
-## {{PROJECT_NAME}}'s particular soul
+## What matters most on this project
 {{Add one bullet for each project-specific non-negotiable the owner explicitly stated, in the owner's
-own terms. Do not synthesize an ordinary value or elevate it into a non-negotiable. If the owner
+own terms, unless it is already a bullet under value 1 or an entry in DECISIONS.md. Do not synthesize an ordinary value or elevate it into a non-negotiable. If the owner
 stated none, write exactly "None yet".}}
 
 ## Related pages
@@ -170,6 +177,8 @@ stated none, write exactly "None yet".}}
 - [DECISIONS.md](DECISIONS.md) / [ROADMAP.md](ROADMAP.md) /
   [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) / [REVIEW_NOTES.md](REVIEW_NOTES.md) /
   [BATCH_LOG.md](BATCH_LOG.md)
+- [AGENT_SESSION_PROMPTS.md](AGENT_SESSION_PROMPTS.md) - copy/paste prompts; prompt 1 starts every
+  later session
 - If this project has a code repository, see [AGENTIC_ENGINEERING_LOOP.md](AGENTIC_ENGINEERING_LOOP.md)
   and [CODEX_REVIEWER_BRIEF.md](CODEX_REVIEWER_BRIEF.md).
 ~~~~
@@ -180,7 +189,9 @@ stated none, write exactly "None yet".}}
 # {{PROJECT_NAME}} - Project Agent Instructions
 
 ## Purpose
-{{One paragraph: what this project is, what it does, and what it must be conservative about.}}
+{{One paragraph in the owner's words: what this project is, who it is for, and anything the owner
+said it must be careful about. Do not add risks of your own. If the AI chose the project name, say
+so in one sentence.}}
 
 This file is the canonical project-specific operating contract for every AI assistant. `AGENTS.md`
 is the tool-neutral entrypoint that routes here without duplicating project memory.
@@ -188,7 +199,7 @@ is the tool-neutral entrypoint that routes here without duplicating project memo
 ## Project Files
 Primary project location:
 ```text
-{{PROJECT_PATH OR "None yet"}}
+This folder ({{FOLDER_NAME}})
 ```
 Related repository, if any: {{REPOSITORY URL / BRANCH OR "None yet"}}.
 
@@ -269,7 +280,7 @@ explicitly changes approved scope later, update this section to match only that 
 ~~~~markdown
 # Roadmap
 
-Project location: `{{PATH / URL / "None yet"}}`.
+Project location: this folder. Live address, if any: {{URL OR "None yet"}}.
 Verification approach: {{test command, checklist, review process, or "None yet"}}.
 
 > **Current direction:** {{one-line statement of the active goal.}}
@@ -333,7 +344,7 @@ Caveat / scope: {{Restate only a limit the owner explicitly supplied. Otherwise 
 ## {{Question title}}
 Context: {{the situation and why it matters now.}}
 Options: (a) {{...}}  (b) {{...}}  (c) {{...}}
-Recommendation: {{the best option and one-line why.}}
+Recommendation: AI recommendation - proposed, not approved: {{the best option and one-line why.}}
 Status: OPEN - awaiting owner.
 ~~~~
 
@@ -348,13 +359,9 @@ Status: OPEN - awaiting owner.
 ## Entries
 None yet.
 
-<!-- Future entry shape:
-## {{DATE OR "Not dated"}} - {{slice name}}
-- What changed: {{short factual outcome}}
-- Verification: {{exact check and result, or "Not verified"}}
-- Review: {{review result or "Not required"}}
-- Owner check: {{passed / pending with exact steps / not required}}
--->
+Each entry: a heading with the date and what was finished, then what changed, the exact check
+and its result (or "Not verified"), the review result (or "Not required"), and any check the owner
+still owes.
 ~~~~
 
 ### `REVIEW_NOTES.md`
@@ -380,11 +387,11 @@ None yet.
 None yet.
 ~~~~
 
-## Keep Your Master Clean
+## Keep The Starter Clean
 
-An uploaded archive is not automatically a folder on the user's computer. Never imply otherwise.
-Create a separate working folder when the environment supports it; otherwise return one initialized
-downloadable ZIP. Keep the uploaded starter archive as the clean master.
+The starter files are a clean master: never edit them. Create a separate working folder when the
+environment supports it; otherwise return one initialized downloadable ZIP. A file attached to a
+chat is not a folder on the user's computer; never imply otherwise.
 
 When testing this onboarding path, make a separate disposable copy first and delete it when the
 test is complete.

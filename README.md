@@ -1,64 +1,62 @@
-# DriftLock plugin for Claude Code
+# DriftLock
 
-DriftLock is a way of building real projects with an AI assistant without losing the plot: the
-project keeps its own memory in plain files, finished work is proven before it is called done, and
-the person who owns the project gets told what happened in plain language.
+Skills for Claude Code that keep an AI-built project honest: the project remembers its own plan,
+finished work is proven before it is called done, and you are told what happened in plain
+language. Install once; it works in every project on the machine.
 
-Install this plugin once on a machine and its skills are available in every project you open with
-Claude Code, without copying anything into those projects.
+## Install
 
-## What it adds
+```text
+claude plugin marketplace add top8bigh/driftlock-plugin
+claude plugin install driftlock@driftlock
+```
 
-- `/driftlock:start-project` turns a plain-language idea into a new project folder with the
-  15 starter files: a roadmap, a decisions log, open questions and the rest.
-- `/driftlock:prove-it` proves a piece of work is done before it is reported as done. It uses
-  the project's own `verify-*` skill when there is one.
-- `/driftlock:new-verify-skill` builds that verification skill for a project that has none.
-- `/driftlock:owner-update` writes a plain-language status update for the owner.
-- `/driftlock:operating-framework` is the rulebook for how a project is built, reviewed and
-  shipped.
-- `/driftlock:engineering-loop` is how one session runs that loop without the owner relaying
-  messages between a builder and a reviewer.
-- `/driftlock:reviewer-brief` is the standard a read-only reviewer works to.
+Run those in a terminal, then start a new Claude Code session. You need Claude Code and Git;
+no GitHub account. Or paste this page's link into Claude Code and ask it to install the plugin.
+
+## Get started
+
+1. Type `/driftlock:start-project` and describe your idea in a few plain sentences. You get a
+   project folder with a roadmap and first steps.
+2. When Claude says something is done, say "prove it". That runs `/driftlock:prove-it`.
+
+That is all you need. To check the install worked, type `/driftlock:owner-update`: Claude should
+answer with a short status in plain language. If the command is unknown, run `claude plugin list`,
+check `driftlock` is listed and enabled, and start a new session.
+
+A step-by-step first project, from idea to proven work, is in `GUIDE.md` in the
+`plugins/driftlock` folder. Helping someone who does not code? Follow
+`FRIENDS_AND_FAMILY_SETUP.md` in the same folder.
+
+## Skills
+
+| Skill | What it does |
+|---|---|
+| `/driftlock:start-project` | Turns an idea into a project folder with 15 starter files. |
+| `/driftlock:prove-it` | Proves work is done before it is reported as done. |
+| `/driftlock:owner-update` | Writes a plain-language status update. |
+| `/driftlock:new-verify-skill` | Builds a project's own verification skill, which `prove-it` then uses. |
+| `/driftlock:operating-framework` | The rulebook for how a project is built, reviewed and shipped. |
+| `/driftlock:engineering-loop` | How one session builds and gets reviewed without you relaying messages, with the helper files to set it up. |
+| `/driftlock:reviewer-brief` | The standard a read-only reviewer works to. |
 
 Claude may also pick these up on its own when the task matches.
 
-## First 10 minutes
+## Update
 
-You need Claude Code with its `claude` command, and Git, on the machine.
+```text
+claude plugin marketplace update driftlock
+claude plugin update driftlock@driftlock
+```
 
-1. In a terminal run `claude plugin marketplace add top8bigh/driftlock-plugin` (inside a terminal
-   Claude Code session, `/plugin marketplace add top8bigh/driftlock-plugin` is the same thing).
-   Expected: a line saying the marketplace `driftlock` was added.
-2. Run `claude plugin install driftlock@driftlock` (or `/plugin install driftlock@driftlock`).
-   Expected: a line saying the plugin was installed. Choose user scope if you are asked.
-3. Start a new session in any project and type `/driftlock:owner-update`.
-   Expected: Claude answers with a short status update in plain language. That is the pass.
+Updates do not arrive on their own. Start a new session afterwards.
 
-If step 3 says the command is unknown, run `claude plugin list` and check that `driftlock` is
-listed and enabled, then start a new session.
+## Good to know
 
-To set it up for someone who does not code, follow `FRIENDS_AND_FAMILY_SETUP.md` in the
-`plugins/driftlock` folder.
-
-## Updating
-
-Updates do not arrive on their own. Run `claude plugin marketplace update driftlock` and then
-`claude plugin update driftlock@driftlock` (or the same two as `/plugin` commands), then start a
-new session.
-
-## What it does not do
-
-It adds skills only. It does not switch on a merge gate, install any service, or change a
-project's rules: a project's own `CLAUDE.md` and `AGENTS.md` still win where they are stricter.
-
-The three rulebooks were written for one person's projects and then generalised. They show Claude
-as the builder and the Codex CLI as the reviewer; the roles matter, not the brands. Their
-`[[double-bracket links]]` name each other and the files `/driftlock:start-project` creates.
-A reviewer that cannot load a Claude Code plugin reads the same files directly from
-`plugins/driftlock/skills/`.
-
-## Status
-
-A personal project, shared as it is. The skills are in daily use by their author; the install
-steps above have been run on Windows. No license has been chosen yet.
+- It adds skills only. It does not switch on a merge gate, install a service, or change a
+  project's rules: a project's own `CLAUDE.md` and `AGENTS.md` still win where they are stricter.
+- The three rulebooks show Claude as the builder and the Codex CLI as the reviewer; the roles
+  matter, not the brands. A reviewer that cannot load a plugin reads the same files from
+  `plugins/driftlock/skills/`.
+- A personal project, shared as it is. The install steps have been run on Windows. No license
+  has been chosen yet.

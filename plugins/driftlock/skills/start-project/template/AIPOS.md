@@ -1,11 +1,11 @@
-# AI Project Operating System
+# AI Project Operating System (AIPOS)
 
 This folder carries the portable DriftLock operating layer: durable project memory, consistent
 agent inheritance, scoped execution, verification, review, and factual closeout. It does not require
 a particular AI vendor or any other software.
 
-First-run initialization is defined by [START_WITH_AI.md](START_WITH_AI.md). The uploaded starter is
-a clean master; the initialized working folder or returned project ZIP is the project workspace.
+First-run initialization is defined by [START_WITH_AI.md](START_WITH_AI.md). The starter files stay
+a clean master; the initialized project folder (or a returned project ZIP) is the project workspace.
 
 ## Project memory
 

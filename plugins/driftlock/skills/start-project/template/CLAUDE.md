@@ -48,8 +48,6 @@ OPEN_QUESTIONS.md  unresolved owner-bucket product/security/legal/risk calls
 Conditional later context (read only if present and initialized for this project):
 BATCH_LOG.md       shipped work, verification evidence, live-smoke status
 REVIEW_NOTES.md    recurring reviewer findings + standing risks
-SAAS_READINESS_AUDIT.md optional: external-user / paying-customer readiness gaps
-SELF_SERVE_ONBOARDING.md optional: public signup / invite / onboarding guardrails
 ```
 Keep these concise. Do not duplicate source history or paste long transcripts.
 
