@@ -1,122 +1,20 @@
----
-status: active
-project: vault
-type: rules
----
-# Agentic Engineering Loop - From Paste-Relay To Orchestrated Build
+# Engineering loop
 
-> **Summary:** How to take a project from "vibe coding" (owner pastes prompts between a
-> builder chat and a reviewer chat, one hit-list item at a time) to "agentic engineering"
-> (one orchestrated session runs the build<->review loop in-harness, fans the hit list out
-> in parallel, and surfaces to the owner only for the genuinely human gates). This is the
-> execution layer for [[PROJECT_OPERATING_FRAMEWORK]] - same roles and gates, automated
-> relay.
->
-> **Sources:** [[PROJECT_OPERATING_FRAMEWORK]] (sections 0, 1, 3, 5, 12),
-> [[CODEX_REVIEWER_BRIEF]], owner decisions 2026-06-29 and 2026-06-30.
->
-> **Last updated:** 2026-12-18. **Status:** in use. The loop was first run on one sandbox
-> project and one production project; the two postures below come from that.
->
-> **Words used here.** *Builder* and *reviewer* are two different actors from two different
-> vendors; the examples use Claude as the builder and the Codex CLI as the reviewer. A
-> *sandbox* project is one its owner has explicitly named non-production in the project's own
-> rules, with no external users, no live integrations, no production credentials, no customer
-> data and no irreversible outside effects. Every other project is *production-posture*,
-> including one nobody has classified yet. *Golden* means a counted, checked-in baseline of the
-> project's real output.
+## 1. When to use it
 
----
+Use this for a repository with owner-approved engineering work. A plain local example can follow `AIPOS.md`. This page cannot authorize setup, outside sharing or publication.
 
-## 1. The bottleneck this removes
+## 2. Decisions
 
-In a paste-relay loop the **owner is the message bus**: paste scope -> reviewer, paste the
-reviewer's verdict -> builder, paste commit clearance, paste the memory-update prompt. Four
-chats, ~6 manual relays per fix, one roadmap item at a time. Two stacked taxes:
+Only the builder edits. The verifier records the real outcome. The independent reviewer is read-only, uses another provider, and receives the full rules with each request. An owner may veto, pause or change direction at any time. The default is stop at a reviewable diff. All five conditions in `PROJECT_OPERATING_FRAMEWORK.md` section 3 govern any autonomous commit and push. If they are unavailable, stop.
 
-1. **Relay latency** - a human carrying messages between two stateless chats.
-2. **Serial cadence** - one hit-list item per loop, no parallelism.
+## 3. From a proposal to actual changes
 
-Agentic engineering removes the human from the *mechanical relay* while keeping the
-human on the *judgment gates* (taste, live-smoke, production clearance, golden
-verification). The [[PROJECT_OPERATING_FRAMEWORK]] already anticipates this in section
-3 (AFK loop mode) and section 0 (parallel-agent isolation); the harness can now execute
-what the framework had to simulate with a human.
+Work through the framework's section 2 in order. Approve a small scope, build, check the real result, conduct the fresh self-review and get an independent review of the exact changes. Keep a dated account of failures, progress, decisions and open issues. Recheck the entire affected surface after a correction.
 
-## 2. Locked decisions (owner, 2026-06-29)
+## 3b. Outside review
 
-- **Reviewer = a second vendor's CLI, shelled in.** The loop invokes the reviewer CLI on the
-  diff and parses a structured GREENLIGHT / HOLD, preserving real model + actor diversity (the
-  framework's "builder and reviewer must be different actors" rule). A fresh-context
-  review subagent from the builder's own vendor is the cheap first filter (framework 4b /
-  `/code-review` + `/security-review`), NOT a substitute for the load-bearing reviewer gate.
-  The load-bearing scope and diff gates must be a different vendor's CLI; a same-vendor review
-  can never authorize a commit, a push or any step of autonomy.
-- **One toolchain across projects.** When more than one project adopts the loop, stand the
-  same spine up in each so the commands and files are identical everywhere.
-- **Autonomy is golden-gated** (see section 4). The loop stops whenever a manual owner
-  check is needed OR whenever it cannot PROVE the golden output still holds. This is
-  the direct response to the "output silently, slowly got worse" failure - quality is
-  enforced as a counted tripwire, never a vibe.
-- **Two reviewer gates + decision routing (owner, 2026-06-29).** The reviewer gates BOTH the
-  SCOPE (reviews the scope packet, ANSWERS the technical open decisions, GREENLIGHT/HOLD before
-  any code) and the DIFF (GREENLIGHT/HOLD before push). The scope gate catches a *wrong design*
-  while it is still words (wrong column/key, a missing dedupe or security primitive, mis-sliced
-  work, a wrong module boundary); the diff gate catches a *wrong implementation* of a right
-  design. **Routing rule:** a question with a verifiable correct answer is the reviewer's
-  (canonicalization/validation rules, return-value semantics, slice + module boundaries, test
-  strategy, library/pattern choice); a business / product / taste / risk judgment is the
-  owner's (priority + direction, taste, golden-ratchet sign-off, live-smoke, production deploy).
-  The scope packet SPLITS its open decisions into these two buckets - never hand the owner a
-  question the reviewer can answer. Rationale: catching a wrong design at scope-time costs a
-  sentence; catching it after a full diff is built costs the rebuild.
-
-## 3. Toolchain mapping (framework concept -> harness primitive)
-
-| Framework concept (human era) | Agentic primitive (automated) |
-|---|---|
-| Owner relays messages between builder and reviewer | One orchestrator session hands off to a reviewer step automatically |
-| Reviewer chat window | The reviewer CLI (for example `codex`) invoked from the loop, carrying [[CODEX_REVIEWER_BRIEF]] |
-| Copy/paste session prompts (the project's `AGENT_SESSION_PROMPTS`) | `.claude/commands/*.md` slash commands (`/scope`, `/build`, `/review`, `/commit`, `/close-session`) |
-| One fix at a time | Workflow pipeline over the backlog + a git worktree per item (framework 0) |
-| 4b self-review | `/code-review` + `/security-review` subagents (fresh context) |
-| Hit list as roadmap prose | Structured backlog: each item has `priority`, `blocked_by`, `AFK \| HUMAN` |
-| "NO MORE TASKS" stop | Loop stop sentinel when the AFK queue is dry |
-| Continuous durable-doc update | every ship/commit/decision/finding updates the project's `ROADMAP` / `BATCH_LOG` / `DECISIONS` / `OPEN_QUESTIONS` IN-TURN; `/close-session` is only a final reconciliation sweep |
-
-## 3b. The file-based handoff (.agents/) - the automated relay made concrete
-
-The top row of section 3's table ("owner relays messages" -> "one orchestrator hands off
-automatically") is realized by a small in-repo convention: **`.agents/`**. It is the spine that
-lets the builder use the reviewer as a parallel reviewer / planner / QA / risk sidecar WITHOUT
-the owner copying messages between two chats.
-
-- **One-way channel.** The builder shells the reviewer in (its CLI on PATH); the reviewer cannot
-  call the builder, and we do not want it to - the builder is the single orchestrator and single
-  writer. The **response file is the bridge**: the reviewer's verdict is persisted to disk where
-  the builder reads it. That - not a new reviewer->builder channel - is what removes the owner as
-  the mechanical relay.
-- **Lifecycle.** The builder writes `.agents/codex_requests/<NNN-kind-slug>.md`, runs
-  `python .agents/ask_codex.py <id>.md`; the helper shells `codex exec --sandbox read-only`
-  carrying `.agents/CODEX_BRIEF.md` + the request, and writes the verdict to
-  `.agents/codex_responses/<id>.md`. **The reviewer never writes repo bytes** (read-only sandbox
-  + the brief's absolute boundary); the helper writes the response. This retires the "the owner
-  relays messages between you and the builder" framing in [[CODEX_REVIEWER_BRIEF]] for any
-  repository that has the spine.
-- **The two gates are two request kinds.** `/scope` -> a `scope` request; `/review` -> a `diff`
-  request. A clean `diff` GREENLIGHT stays load-bearing (authorizes commit + push, sandbox posture).
-- **Parallel lanes (the point during long builds).** Build turns can run 20+ minutes; rather
-  than idling the reviewer until the end-gate, the builder fires ONE sidecar request at the start
-  of a build and collects it when the build lands: `scope` (next slice), `risk` (adversarial
-  failure-mode hunt), `qa` (owner live-smoke checklist), `audit` (docs/repo consistency),
-  `artifact` (diagnosis of a bad output file), `backlog` (queue grooming). The reviewer stays
-  read-only and never edits the files the builder is building; any spike is throwaway, never the
-  committed implementation.
-- **Hygiene.** Request/response instances are gitignored (working artifacts); the convention files
-  (README, CODEX_BRIEF, REQUEST_TEMPLATE, ask_codex.py) are tracked and portable. Starter
-  copies ship in the `spine/` folder next to this rulebook; its README says how to set them up.
-
-Every framework gate and role is unchanged - this only automates the relay the owner carried by hand.
+The full kit's `Tools/review` is optional. Its guide explains the owner-controlled grant, access list, protected launcher and costs. No project note grants permission. Use no substitute route after a refusal. Only a full, structured answer for the exact snapshot can clear its corresponding gate. If the reviewer lacks the change or standards, require HOLD. Never infer approval from prose. Without authorized review, stop before the gated action.
 
 ## 4. The golden-gate autonomy model (the heart)
 
@@ -143,7 +41,8 @@ lists its own; the shape is always "a count that must not drop, and counts that 
 run the project's gate + golden/parity harness
   |
   +-- golden GREEN  AND  no HUMAN-tag (section 5) -->
-  |        sandbox project the owner authorized for Phase 3 (section 6):
+  |        sandbox project the owner authorized for Phase 3 (section 6),
+  |        with all five conditions in framework section 3 holding:
   |             commit + push on a clean reviewer GREENLIGHT, confirm CI green
   |        any other sandbox project: STOP at a reviewable diff
   |        production-posture project: STOP at a reviewable diff; owner clears deploy
@@ -173,80 +72,28 @@ RED and stops the loop. This is the codified defense against "slowly getting wor
   limits + an admin-action audit trail + customer lifecycle), never a switch the loop
   flips. Dogfood/sandbox success is not production readiness.
 - A new dependency is introduced (treat as a review item, framework 15).
-- A reviewer HOLD that the loop cannot resolve within N fix rounds.
+- A reviewer HOLD that the loop cannot resolve within the agreed number of fix rounds.
 - Any item tagged `HUMAN` in the backlog (taste, an unresolved decision, a live/secret
   step).
 
 Everything else (the `AFK`-tagged, unblocked backlog that touches no output surface and
 nothing that feeds one) the loop may clear to a reviewable diff on its own - after burn-in.
 
-## 5b. When NOT to stop (don't manufacture an owner gate)
+## 5b. Human decisions
 
-The section-5 triggers are the ONLY reasons to involve the owner. A stop is warranted
-only when a check is BOTH (a) blocking the loop right now AND (b) something the agent
-cannot verify itself. If either is false, proceed - do not surface it. Over-stopping
-re-creates the human-as-message-bus bottleneck this whole loop exists to remove.
+Apply section 5 in addition to the project's hard rules. Do not ask the owner for a check you can safely do. Do not present future tasks as immediate work. An unexpected refusal or missing permission has priority over throughput. Never weaken controls to make progress.
 
-- **The commit/push is autonomous** on a clean reviewer GREENLIGHT (section 2 / framework
-  3), in a project that has reached Phase 3 (section 6). Never stop to ask "should I commit/push?"; if the harness blocks the push, fix it
-  with a settings permission rule - don't route the decision to the owner.
-- **Don't hand over a future / conditional checklist.** A post-deploy live-smoke is NOT
-  a current check when no deploy is happening; presenting it as "what remains is yours"
-  is noise (and "it's yours" + "no need to run it yet" in one breath is self-
-  contradictory). Raise a live-smoke at the MOMENT the owner actually deploys, not before.
-- **A finished slice is done.** Built, gated, pushed, CI green, AND its durable docs updated
-  (BATCH_LOG row, ROADMAP status, any DECISIONS/OPEN_QUESTIONS deltas) = end there, with at most a
-  one-line "shipped; <next> is next." No pending-obligation framing, no premature QA. (The doc update
-  is part of "done," not a deferred pass.)
+## 6. Levels of automation
 
-(The rule in one line: stop only when a manual check is genuinely necessary now and the
-agent cannot verify it itself.)
+0. Use a small ordered backlog. Keep one writer. Confirm the independent review path and permissions.
+1. Run one scope, build and review cycle, then stop at the diff.
+2. Only if authorized, isolate independent changes and integrate one at a time, repeating the gate for each exact result. Require the owner's inspection of queued changes.
+3. Only a personal sandbox explicitly named and authorized by the owner in dated project notes may proceed under all five conditions in framework section 3. There must be no live integrations, real credentials, customers, production data or outside users. The baseline must exist and remain green. Stop on any human trigger.
 
-## 6. Rollout (earn the autonomy; framework section 3 "burn-in")
+## 7. Prerequisites
 
-- **Phase 0 (no autonomy, immediate paste relief):** ship `.claude/commands/` slash commands,
-  a structured `BACKLOG` file, `AGENTS.md` and the `.agents/` reviewer handoff in the
-  repository.
-- **Phase 1 (single-item in-harness loop):** orchestrator scopes -> **reviewer scope gate**
-  (answers the technical open decisions + GREENLIGHT/HOLD) -> builds -> `/code-review` +
-  `/security-review` -> **reviewer diff gate** -> STOP at diff. Owner watches, tunes the loop
-  prompt, and is asked only for OWNER-LEVEL decisions. Removes ~5 of the 6 relays per fix.
-  Stop-at-diff for EVERY project here, sandbox or not.
-- **Phase 2 (fan-out):** Workflow pipelines the `AFK` backlog with a worktree per item;
-  merged to trunk one at a time through the gate. Owner does ONE review pass over the
-  queued diffs. Golden gate runs on every item that touches an output surface or its feeders.
-- **Phase 3 (named sandbox projects only):** auto-commit on a clean reviewer GREENLIGHT **when
-  the golden bar is green and no HUMAN-trigger fired**. A project enters Phase 3 only when its
-  own rules name it as Phase-3-authorized and record the owner's dated authorization; being a
-  sandbox is not enough by itself. A production-posture project stays stop-at-diff +
-  owner-cleared deploy permanently.
+A missing, expired or ambiguous grant, unknown reviewer identity, unapproved cost, failed test, incomplete review, conflicting file or unavailable rule means stop. If the available assistant cannot perform a check, explain the capability needed. Do not forward the work.
 
-## 7. Prerequisites / blockers
+## 8. Finish
 
-- **The reviewer CLI is installed and signed in** on the machine that runs the loop. The
-  reviewer gate then runs for real at BOTH the scope and diff gates; the fresh-context review
-  subagent from the builder's vendor is only a labeled fallback if the reviewer CLI drops off
-  PATH (model diversity lost). Phase 1 is blocked until this holds.
-- **The repository has the full spine:** `.claude/commands/`
-  (`/scope /build /review /commit /close-session /resume`), `AGENTS.md`, the `.agents/`
-  reviewer handoff, and a structured `BACKLOG.md`.
-
-## 8. What does NOT change (keeps it engineering, not faster vibe coding)
-
-- The project's offline gate command + the CI server-side twin stay the
-  objective green/red record.
-- Trunk-based commits, `git fetch` first, `git commit -F`, verify local == origin
-  (framework 5). No PRs, unless the project's own rules route work through pull requests;
-  then those rules apply.
-- Privacy / honesty / encoding hard rules (framework 8) and the security surface
-  (framework 15) are unchanged and reviewer-enforced.
-- The production carve-out (framework 3): the autonomous greenlight loop is for
-  **sandbox** projects; production deploys keep owner clearance.
-
-## Related pages
-
-- [[PROJECT_OPERATING_FRAMEWORK]] - the roles, gates, and build loop this automates
-- [[CODEX_REVIEWER_BRIEF]] - the standards the shelled-in reviewer carries
-- The project's own `AGENT_SESSION_PROMPTS` - the paste-prompts that become slash commands
-- The project's own `SOUL` - the values the loop must keep (customer-first security,
-  QA-mindset, honesty)
+Check the latest state before reporting. A local test is evidence about local behavior only. Keep completed plans marked done. Never remove one unless that project's own notes or the owner specifically allow it.

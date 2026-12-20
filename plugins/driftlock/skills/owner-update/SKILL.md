@@ -1,6 +1,6 @@
 ---
 name: owner-update
-description: "Write a status update for the project owner in plain language. Use at the end of a task, when reporting a result, a failure or a blocker, and whenever the owner asks where things stand. Covers what changed, why it matters, what works now, what happens next and whether the owner has to do anything."
+description: "Give a plain-language progress report from known evidence when asked where things stand. Do not start work or treat a status question as approval."
 ---
 
 # Owner update

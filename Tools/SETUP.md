@@ -1,0 +1,15 @@
+# Optional setup helper
+
+The assistant performs setup. Do not ask a person to type these commands. The manual route in `START_WITH_AI.md` uses the same templates when a suitable Python is unavailable. Never try another route around a refusal.
+
+Wait for the owner's setup agreement. Check the working folder. Use an owner-approved ordinary directory outside the DriftLock source checkout. Stop before writing to a repository, temporary or system folder without a specific location decision. Use the existing `Projects` folder if present.
+
+After checking the helper, run the repository's `Tools/create_project.py` with `python -I -B -S` and its full script path with one JSON object as UTF-8 standard input. A standalone native skill carries `create_project.py` beside its `SKILL.md`. Use a trusted interpreter and pass the data as input, never as shell code. No installation is required. Here is an example for a fictional idea.
+
+```json
+{"consent":"setup","name":"Club tickets","goal":"Add two ticket counts offline.","step":"Make one page that adds two nonnegative whole numbers.","check":"Confirm 2 and 3 give 5 and a negative number is rejected.","tool":"current assistant","provider":"unknown","model":"unknown","decisions":"Keep it offline.","questions":"Should totals be saved?"}
+```
+
+Replace the example with the person's own intended goal. Use short, single-line, non-sensitive descriptions. The fields `model`, `date` (YYYY-MM-DD), `preference`, `decisions` and `questions` are optional. Record only facts the owner supplied. Use `unknown` for unknown identity. A model's provider may differ from the tool vendor. The consent field is a record of an actual agreement, never a substitute for it.
+
+Require exit 0, 15 files and the state `awaiting build consent`. Verify the actual folder. Tell the person the chosen name, the first step and how it will be checked. Wait for their separate yes. If the helper stops, inspect what happened, avoid overwrites, and do not report a partial project as complete. Never launch external review as part of setup.

@@ -1,9 +1,10 @@
 {
   "name": "driftlock",
-  "description": "Prove work is done, build a verification skill for any project, and report to the owner in plain language.",
+  "version": "0.1.0",
+  "description": "Plan a small project, verify its first result and keep a portable handoff.",
+  "license": "MIT",
+  "repository": "https://github.com/top8bigh/driftlock-plugin",
   "author": {
     "name": "DriftLock"
-  },
-  "repository": "https://github.com/top8bigh/driftlock-plugin",
-  "license": "MIT"
+  }
 }

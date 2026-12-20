@@ -1,6 +1,5 @@
 {
   "name": "driftlock",
-  "description": "DriftLock skills for every project: proof before done, verification skills, plain owner updates.",
   "owner": {
     "name": "DriftLock"
   },
@@ -8,7 +7,7 @@
     {
       "name": "driftlock",
       "source": "./plugins/driftlock",
-      "description": "Prove work is done, build a verification skill for any project, and report to the owner in plain language."
+      "description": "Plan a small project, verify its first result and keep a portable handoff."
     }
   ]
 }

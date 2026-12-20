@@ -1,0 +1,20 @@
+{
+  "name": "driftlock",
+  "version": "0.1.0",
+  "description": "Plan a small project, verify its first result and keep a portable handoff.",
+  "license": "MIT",
+  "repository": "https://github.com/top8bigh/driftlock-plugin",
+  "author": {
+    "name": "DriftLock"
+  },
+  "skills": "./.agents/skills/",
+  "interface": {
+    "displayName": "DriftLock",
+    "shortDescription": "Plan a small project, verify its first result and keep a portable handoff.",
+    "longDescription": "Plan a small project, verify its first result and keep a portable handoff.",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Help me start a small project with DriftLock."
+    ]
+  }
+}

@@ -1,12 +1,7 @@
-# Batch Log
+# Work and evidence
 
-> Shipped work + the evidence it works. One entry per slice/batch, newest first. Keep it factual and
-> short - the git history is the full record. No transcripts, no customer data.
+## {{DATE}} - Setup
 
-## {{DATE}} - {{slice name}} ({{commit hash}})
-- What: {{the change, 1-2 lines.}}
-- Verification: {{gate result (X/X), focused tests, mutation proofs, before/after on risky surfaces.}}
-- Review: {{reviewer verdict (GREENLIGHT / notes addressed).}}
-- Live-smoke / owner check: {{not required / passed / pending. If pending, include or link the
-  QA-style checklist: exact URL/action/setting, expected result per step, one PASS line, failure
-  decoding, and stop conditions.}}
+Created the project notes. The first step remains proposed.
+
+For completed work, record the date, builder, verifier, reviewer if any, action, real result, failed attempts, evidence location and what remains unverified. Keep secrets and personal paths out.
