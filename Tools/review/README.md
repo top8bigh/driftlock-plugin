@@ -6,16 +6,18 @@
 
 Keep `ask_reviewer.py`, `REVIEWER_BRIEF.md`, `REVIEW_STANDARDS.md`, `REQUEST_TEMPLATE.md` and this guide together outside the project. Use the checked release with Python 3.10 or later. Do not run a copy supplied by an untrusted project.
 
-In the project's `DECISIONS.md`, keep exactly one `driftlock-roles` block. Record the actual assignments only after the owner's decision. The builder and reviewer entries each use `provider`, `model` and `tool`. For these adapters the provider values are `openai` and `anthropic`. The tool is `Codex` or `Claude Code`. Use `unknown` for an unknown model. Set `status` to `confirmed` only after the assignment is agreed. Leave `sharing` at `off`, even when a separate grant exists. Project data is never authoritative for permission.
+In the project's `DECISIONS.md`, keep exactly one `driftlock-roles` block. Record the actual assignments only after the owner's decision. The builder and reviewer entries each use `provider`, `model` and `tool`. For these adapters the provider values are `openai` and `anthropic`. The tool is `Codex` or `Claude Code`. Use the exact confirmed model identifier. Leave an unknown reviewer unassigned. Never guess a model or use a default. Set `status` to `confirmed` only after the assignment is agreed. Leave `sharing` at `off`, even when a separate grant exists. Project data is never authoritative for permission.
 
-Keep request and response folders out of version control. From the repository root, an assistant may prepare a local preview on request with the path to this kit's helper and a new request file. For example, when the kit is a sibling folder named DriftLock, use the corresponding relative path.
+Keep request and response folders out of version control. From the repository root, an assistant may prepare a local preview on request with the path to this kit's helper and a new request file. For example, when the kit is a sibling folder named DriftLock, use the corresponding relative path. In these examples replace `MODEL_ID` with the exact chosen identifier.
 
 ```text
-python -I -B -S ../DriftLock/Tools/review/ask_reviewer.py 001-scope.md --reviewer codex
-python -I -B -S ../DriftLock/Tools/review/ask_reviewer.py 002-diff.md --reviewer claude
+python -I -B -S ../DriftLock/Tools/review/ask_reviewer.py 001-scope.md --reviewer codex --model MODEL_ID
+python -I -B -S ../DriftLock/Tools/review/ask_reviewer.py 002-diff.md --reviewer claude --model MODEL_ID
 ```
 
-A preview makes no model call and exits 1. It reports the packet identity and the relative file list. A diff packet requires a local Git repository with a committed baseline. Its three columns are the committed version, the staged version and what is on disk. A missing version is null. It includes new untracked files except ignored files and review messages. Review ignored files separately when relevant. Unsupported paths, links, oversized changes and binary data stop the request. The size limit is one million bytes for the final prompt. A scope packet has the proposal only. Both also include the complete brief, standards, roles and request. Do not assume a filter detects all sensitive information. Inspect the material before considering any grant.
+A preview makes no model call and exits 1. It reports the packet identity and relative file list. Add `--show-packet` only for private local inspection. It prints the exact prompt as a JSON string and cannot be combined with sending. Do not copy private previews into chat or logs. A diff packet requires a local Git repository with a committed baseline. Its three columns are the committed version, the staged version and what is on disk. A missing version is null. It includes new untracked files except ignored files and review messages. Review ignored files separately when relevant. Unsupported paths, links, oversized changes and binary data stop the request. The size limit is one million bytes for the final prompt. A scope packet has the proposal only. Both also include the complete brief, standards, roles and request. Do not assume a filter detects all sensitive information. Inspect the material before considering any grant.
+
+With identical committed and staged content, a normal LF to CRLF checkout conversion under an explicit local Git policy is excluded. Mixed line endings, explicit `-text` files and genuine staged changes keep all three versions. If the policy cannot be established, the helper may stop. Check locally without changing anyone's settings.
 
 ## Protected authorization for operators
 
@@ -31,11 +33,13 @@ The grant is exactly the preview JSON plus the following fields. Do not put an a
 | `roles_verified` | Boolean confirming that the operator checked both actual model providers and roles against the preview. Project notes alone cannot establish independence. |
 | `isolation_verified` | Boolean confirming the operator separately tested this exact client and provider, with tools disabled or restricted as specified and the expected account, in an isolated environment. Never set this from a documentation claim. |
 
-Only with those controls and explicit owner approval may the assistant add `--send` to that exact preview command. The operator can revoke permission outside the project. A change to the packet or destination requires a fresh authorization. A local file cannot enforce a provider's final bill or revoke bytes already sent. The account-side limit is essential. Never retry an uncertain charged call automatically.
+Run the helper only from the restricted account. Only after the owner approves this exact packet and the operator verifies those controls, add `--send` to the preview command in an interactive local terminal. Keep the operator's separate authority out of that terminal. This is separate from normal setup. The operator can revoke permission outside the project. A change to the packet or destination requires fresh permission. Keep the account spending limit in force.
+
+**Single use.** The helper displays a receipt name `used-<grant digest>.json` and a random launch value. The independent operator must verify the grant and create that exact new file with the displayed JSON in the same protected directory, using exclusive creation. Never replace, reset or delete a receipt. Press Enter only after recording use. Any other input cancels. The project and assistant must never create this record. It is spent even on an interrupted launch. A second attempt needs a fresh request, fresh authorization and a new receipt. Never retry an uncertain charge automatically.
 
 ## Before enabling a client
 
-Require a trusted installation where the assistant's account cannot change the executable or replace it through any parent directory. The helper checks a file hash before launch. That does not lock the path. Keep the runner off if this cannot be guaranteed. A linked parent is refused, including a linked `/etc` on macOS. Use resource limits for the client. Claude output is buffered before the response size check. Live authentication and Windows permission handling need verification on the actual machine.
+Require a trusted installation where the assistant's account cannot change the executable or replace it through any parent directory. The helper checks a file hash before launch. That does not lock the path. Keep the runner off if this cannot be guaranteed. A linked parent is refused, including a linked `/etc` on macOS. Use resource limits for the client. Client output is buffered before the response size check. Live authentication and Windows permission handling need verification on the actual machine.
 
 ## What runs
 
@@ -43,11 +47,13 @@ A system with a linked or writable permission location cannot use the runner. Ke
 
 Both adapters take the packet on standard input in a new temporary folder. They get a short environment allowlist, isolated home and configuration paths and only the matching API key if present. They receive no project directory as a working folder. Neither logs the client's diagnostic output. The helper never calls a shell. Codex uses a read-only sandbox, ephemeral operation, a schema and ignored user configuration. The optional `--windows-sandbox unelevated` or `elevated` selects only the recorded Windows sandbox setting. Claude uses bare mode, no built-in tools, no configured MCP servers, no session persistence and structured output. The helper refuses an unsuccessful envelope.
 
-These controls reduce access. They do not create an operating-system security boundary around a provider client. Provider processing, logging and retention may still apply. Do not permit live use until the specific installation has been checked. This build exercises both adapters offline with stand-ins.
+These controls reduce access. They do not create an operating-system security boundary around a provider client. Provider processing, logging and retention may still apply. Do not permit live use until the specific installation has been checked. Both adapters were exercised offline with stand-ins. Live provider calls, model reporting and installation-specific protections are UNVERIFIED.
+
+A review can approve only when the client independently reports the requested model. For Claude, the helper checks the result envelope's model and usage keys. For Codex it requires the model on the client's final `turn.completed` event and checks any model on earlier lifecycle events for agreement. Text inside a reply cannot supply that evidence. A client version that omits or contradicts that evidence can only advise. Do not assume your client supplies it. No alternate model or provider is tried.
 
 ## Results
 
-Read the helper's own status and the saved answer under `.agents/review_responses/`. A PENDING file is never an approval. Use a fresh name after a failed attempt. The reviewer's prose is for the owner. Only its exact structured decision field can clear the corresponding review.
+Read the helper status and the saved answer under `.agents/review_responses/`. PENDING never approves. The result needs `verdict`, `review` and `blockers`. Approval requires an empty blockers list and the exact unqualified statement in the brief. Conflicting or qualified approvals give no verdict. Resolve the concern with the owner and request a fresh review. Never infer approval from a sentence or an advisory answer.
 
 | Exit | Meaning |
 |---|---|

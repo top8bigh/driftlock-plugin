@@ -84,4 +84,4 @@ Check scope before code and inspect the diff again before commit. Read the full 
 
 ## Reporting
 
-A person may read plain findings and recommendations. A runner needs one object with exactly two fields. Put the written review in `review`. Put only `GREENLIGHT`, `HOLD` or `NONE` in `verdict`. Use NONE for advice. No line in the prose can grant approval. Use HOLD for unresolved blocking findings and confirm what you could not see. Never provide a positive verdict if the text records a blocker. Do not assume a later human will catch a mistake.
+A person may read plain findings and recommendations. For the review helper, give exactly three fields. Put `GREENLIGHT`, `HOLD` or `NONE` in `verdict`. Put every unresolved blocker in the `blockers` array as a separate string. Use `review` for the written findings. Give HOLD for blockers or missing evidence and NONE for advice. Use GREENLIGHT only when everything required was inspected and approved, with an empty blockers array and exactly `I found no unresolved blockers.` as the review. If you need to qualify the decision, explain why with HOLD or NONE. No approval can come from prose alone.

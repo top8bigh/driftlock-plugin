@@ -46,8 +46,10 @@ Preserve existing checks. Inspect any legacy `.claude/skills/verify-*/SKILL.md` 
   run id, never a path. It deletes only the scratch subfolder of that run, only when that
   subfolder sits directly under the helper's fixed folder, and only when it carries the marker
   the helper wrote naming that run.
-- Before and after each journey compare `git status` and list new ignored files; `git status`
-  alone cannot see them.
+- Before and after each journey compare relative names, types and content hashes of the
+  authorized working files, including ignored and already modified files. Never follow links
+  or read secrets. Git status and timestamps alone can miss same-size edits. If the required
+  comparison cannot run, report NOT VERIFIED.
 - If the project has live state on some machines (a database, a control folder), the helper must
   refuse to run beside state it did not create, and must not accept a marker anyone could make by
   hand.

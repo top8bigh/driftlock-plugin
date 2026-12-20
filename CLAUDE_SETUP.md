@@ -12,10 +12,13 @@ program. Use that in place of the word `claude` in every command here: in PowerS
 starter files, the helper files) with a list made when the release was built, so a missing,
 empty, renamed or altered file fails it. It finds a broken copy; it is not a security check,
 because the list sits in the same folder. It only reads. `FOLDER` is the `installPath` that
-`claude plugin list --json` gives for the add-on. Use the form for your shell:
+`claude plugin list --json` gives for the add-on. Before running either check, use trusted host tools
+to compare the verifier and manifest to the exact official release for that installed version.
+If the source or version is uncertain, a file is linked, or this cannot be confirmed, report
+NOT VERIFIED. Do not run untrusted code. Use the form for your shell:
 
 ```text
-tr -d '\r' < "FOLDER/check_install.sh" | sh -s -- "FOLDER"
+sed "s/$(printf '\r')$//" "FOLDER/check_install.sh" | sh -s -- "FOLDER"
 ```
 
 ```text
@@ -79,6 +82,20 @@ not ask the person to.
         $dir = $env:CLAUDE_CONFIG_DIR
         if (-not $dir) { $dir = Join-Path $HOME '.claude' }
         $raw = [IO.File]::ReadAllText((Join-Path $dir 'settings.json'))
+        # Decode names before conversion can discard duplicates.
+        $objects = New-Object 'System.Collections.Generic.Stack[object]'
+        $tokens = [regex]::Matches($raw, '"(?:[^"\\]|\\.)*"(?<key>\s*:)?|[{}]')
+        foreach ($t in $tokens) {
+            if ($t.Value -eq '{') {
+                $objects.Push([Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal))
+            } elseif ($t.Value -eq '}') {
+                $null = $objects.Pop()
+            } elseif ($t.Groups['key'].Success) {
+                $quoted = $t.Value.Substring(0, $t.Groups['key'].Index - $t.Index)
+                $key = ConvertFrom-Json -InputObject $quoted
+                if (-not $objects.Peek().Add($key)) { return 'UNKNOWN' }
+            }
+        }
         $cfg = ConvertFrom-Json -InputObject $raw
         $plugins = $cfg.PSObject.Properties['enabledPlugins']
         $flag = $plugins.Value.PSObject.Properties['driftlock@driftlock']
@@ -98,9 +115,15 @@ not ask the person to.
 python3 -I -B -S - <<'PY'
 import json, os
 from pathlib import Path
+def unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("ambiguous settings")
+    return result
 try:
     base = os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"
-    data = json.loads((Path(base) / "settings.json").read_text(encoding="utf-8-sig"))
+    data = json.loads((Path(base) / "settings.json").read_text(encoding="utf-8-sig"),
+                      object_pairs_hook=unique)
     value = data["enabledPlugins"]["driftlock@driftlock"]
     print(str(value).lower() if type(value) is bool else "UNKNOWN")
 except (OSError, ValueError, KeyError, TypeError, RecursionError, RuntimeError):
@@ -194,7 +217,9 @@ PY
      plan, proposes one first step in two or three short sentences and asks whether to build
      it. On their yes it builds that step here, and then checks it.
    - Their answer is about something that already exists in the open folder (a fix, a change):
-     do that work there. Overwrite nothing you were not asked to change and add no starter
+     read its instructions first. Suggest one change and how to check it. Ask and wait before
+     editing unless the owner already approved that exact change. An idea or permission to install
+     never approves edits. A refusal ends that action. Respect existing gates and add no starter
      files to it. When the work is done, follow the `prove-it` skill without being asked and
      report the result in a few plain sentences.
    - You cannot tell which: ask one question, new project or work on what is here.
@@ -245,7 +270,8 @@ know `--marketplace`, Claude Code is an older version: say so and show "Manual i
 
 ## Manual install
 
-For people who prefer a terminal, or when the steps above cannot run:
+For people who prefer a terminal, after the read-only source, scope and user checks in step 1.
+Stop on a conflict, refusal or unknown setting. Keep the same snapshot for undo.
 
 ```text
 claude plugin install driftlock --marketplace top8bigh/driftlock-plugin
@@ -265,7 +291,7 @@ claude plugin marketplace add top8bigh/driftlock-plugin
 claude plugin install driftlock@driftlock
 ```
 
-Then type `/reload-plugins` or start a new Claude Code session. You need Claude Code and Git;
-no GitHub account. To check it worked, type `/driftlock:owner-update`: Claude should answer
-with a short status in plain language. If the command is unknown, run `claude plugin list`,
-check `driftlock` is listed and enabled, and start a new session.
+Then type `/reload-plugins` or start a new Claude Code session. You need Claude Code and Git,
+with no GitHub account required. Ask the assistant to check the installation using step 4.
+An enabled entry or a skill that answers cannot establish that the copy is complete.
+Until all checks pass, stay with planning. Never use this route after a refusal.

@@ -5,6 +5,7 @@ install, fetch, execute project code or change an existing project.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -23,7 +24,8 @@ FENCE = re.compile(r"^### `([A-Z_]+\.md)`\n\n~~~~markdown\n(.*?)^~~~~$", re.MULT
 SLOT = re.compile(r"\{\{([A-Z_]+)}}")
 REQUIRED = {"consent", "name", "goal", "step", "check", "tool", "provider"}
 OPTIONAL = {"model", "preference", "decisions", "questions", "date"}
-PRIVATE = re.compile(r"(?i)(?:[a-z]:[\\/]|/(?:Users|home)/|~[/\\]|[\w.+-]+@[\w.-]+\.[a-z]{2,}"
+TEMPLATE_DIGEST = "23adb65f96242103adde447c7e9069cdb828a38402bb171842f46b7e69dfec11"
+PRIVATE = re.compile(r"(?i)(?:(?<![a-z0-9_])[a-z]:[\\/]|https?://[^/\s?#]*@|/(?:Users|home)/|~[/\\]|[\w.+-]+@[\w.-]+\.[a-z]{2,}"
                      r"|(?:password|token|api[_ -]?key|secret)\s*[:=]\s*\S+|(?:sk-|ghp_)\S{8,})")
 RESERVED = re.compile(r"^(CON|AUX|NUL|PRN|COM[1-9]|LPT[1-9])$", re.I)
 
@@ -71,12 +73,24 @@ def settings(data):
     return slug
 
 
+def template_digest(src):
+    h = hashlib.sha256()
+    for name in sorted(ALL):
+        content = src[name].replace(b"\r\n", b"\n")
+        if b"\r" in content or not content.strip():
+            raise ValueError("Invalid starter.")
+        h.update(name.encode("ascii") + b"\0" + hashlib.sha256(content).digest())
+    return h.hexdigest()
+
+
 def render(template: Path, data: dict, folder: str) -> dict[str, bytes]:
     settings(data)
     real(template, True)
     if {f.name for f in template.iterdir()} != ALL:
         raise ValueError("The starter must have exactly 15 files.")
     src = {name: real(template / name).read_bytes() for name in ALL}
+    if template_digest(src) != TEMPLATE_DIGEST:
+        raise ValueError("The starter differs from this release.")
     core = drafts(src["START_WITH_AI.md"].decode().replace("\r\n", "\n"))
     for name, body in core.items():
         if body != src[name].decode().replace("\r\n", "\n"):
@@ -102,7 +116,16 @@ def render(template: Path, data: dict, folder: str) -> dict[str, bytes]:
 
 def prepare(template: Path, parent: Path, data: dict) -> Path:
     slug = settings(data)
-    real(parent, True)
+    # Check the final location, including an automatically selected Projects folder.
+    # Inspect markers only. Never walk an owner's project or initialize a repository.
+    for folder in (parent, *parent.parents):
+        real(folder, True)
+        for marker in (".git", ".hg", ".svn", "AGENTS.md", "CLAUDE.md", "AIPOS.md", "INSTALL_MANIFEST.txt"):
+            try:
+                (folder / marker).lstat()
+            except FileNotFoundError:
+                continue
+            raise ValueError("Choose a parent outside existing projects.")
     for number in range(1, 1001):
         suffix = "" if number == 1 else "-" + str(number)
         dest = parent / (slug + suffix)
@@ -141,14 +164,20 @@ def main():
             raise ValueError("Setup input is too large.")
         data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
         settings(data)
-        here = Path(__file__).resolve().parent
+        entry = Path(__file__).absolute()
+        real(entry)
+        for folder in entry.parents:
+            real(folder, True)
+        here = entry.parent
         template = here.parent / "Portable" if here.name == "Tools" else here / "template"
         parent = Path.cwd()
-        if parent.resolve().is_relative_to(here.parent) or any(
-                (d / "INSTALL_MANIFEST.txt").exists() and (d / "Tools/check.py").exists()
-                for d in (parent, *parent.parents)):
+        if parent.resolve().is_relative_to(here.parent):
             raise ValueError("Use an approved working folder outside the source.")
-        if os.path.lexists(parent / "Projects"):
+        try:
+            (parent / "Projects").lstat()
+        except FileNotFoundError:
+            pass
+        else:
             parent = parent / "Projects"
         dest = prepare(template, parent, data)
         print(json.dumps({"folder": dest.name, "files": len(ALL), "state": "awaiting build consent"}))

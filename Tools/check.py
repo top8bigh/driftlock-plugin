@@ -27,7 +27,10 @@ def read_file(root, name):
                 raise Damaged()
         elif not stat.S_ISDIR(s.st_mode):
             raise Damaged()
-    return node.read_bytes().replace(b"\r", b"")
+    data = node.read_bytes().replace(b"\r\n", b"\n")
+    if b"\r" in data:
+        raise Damaged()
+    return data
 
 
 def verify(root):
@@ -35,6 +38,8 @@ def verify(root):
     if not manifest or manifest[0] != "files " + str(len(manifest) - 1) or len(manifest) < 2:
         raise Damaged()
     seen = set()
+    released = []
+    names = set()
     for line in manifest[1:]:
         match = re.fullmatch(r"([a-f0-9]{64})  (.+)", line)
         if not match:
@@ -43,25 +48,17 @@ def verify(root):
         if name.casefold() in seen:
             raise Damaged()
         seen.add(name.casefold())
+        names.add(name)
+        if name not in ("SOURCE.txt", "Tools/check.py"):
+            released.append(line)
         data = read_file(root, name)
         if not data.strip() or hashlib.sha256(data).hexdigest() != digest:
             raise Damaged()
-    required = {"readme.md", "tools/check.py", "tools/create_project.py", "portable/agents.md",
-                "portable/start_with_ai.md", "portable/aipos.md", "chat.txt"}
-    for prefix in (".agents/skills/", "plugins/driftlock/skills/"):
-        for skill in ("start-project", "prove-it", "owner-update", "new-verify-skill",
-                      "engineering-loop", "operating-framework", "reviewer-brief"):
-            required.add(prefix + skill + "/skill.md")
-    required.update({"plugins/driftlock/.claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
-                     ".codex-plugin/plugin.json", "tools/review/ask_reviewer.py",
-                     "tools/review/review_standards.md", "tools/review/reviewer_brief.md", "guide.md"})
-    for name in ("agents", "claude", "soul", "roadmap", "decisions", "open_questions", "batch_log",
-                 "review_notes", "agent_session_prompts", "start_with_ai", "aipos", "reviewer_brief",
-                 "agentic_engineering_loop", "project_operating_framework", "repo_spine_starter"):
-        for folder in ("portable/", ".agents/skills/start-project/template/",
-                       "plugins/driftlock/skills/start-project/template/"):
-            required.add(folder + name + ".md")
-    if not required <= seen:
+    # The compiler fixes the inventory and hashes independently of the local list.
+    # The verifier itself and the source receipt are covered by the trusted host.
+    anchored = ("\n".join(sorted(released)) + "\n").encode()
+    if (not {"SOURCE.txt", "Tools/check.py"} <= names or
+            hashlib.sha256(anchored).hexdigest() != "b65712fe776b85c7b24f0bdfe0d4231b8dd73a8e83d5303573a250ab10567467"):
         raise Damaged()
     # Work only in a fresh copy. Never descend into unlisted directories or linked objects.
     dirs = {str(parent).replace("\\", "/") for name in seen for parent in Path(name).parents}
@@ -83,6 +80,8 @@ def verify(root):
                 if key in actual:
                     raise Damaged()
                 actual.add(key)
+                if rel not in names | {"INSTALL_MANIFEST.txt"}:
+                    raise Damaged()
     inventory(root)
     if actual != seen | {"install_manifest.txt"}:
         raise Damaged()
@@ -90,7 +89,17 @@ def verify(root):
 
 def main():
     try:
-        verify(Path(__file__).resolve().parents[1])
+        # Verify exactly the selected root. Resolving a linked checker first
+        # would silently switch to the release at the other end of the link.
+        root = Path.cwd()
+        if Path(__file__).absolute() != root / "Tools/check.py":
+            raise Damaged()
+        for folder in (root, *root.parents):
+            info = folder.lstat()
+            if not stat.S_ISDIR(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                raise Damaged()
+        read_file(root, "Tools/check.py")
+        verify(root)
     except (Damaged, FileNotFoundError, NotADirectoryError, UnicodeError):
         print("DRIFTLOCK CHECK: FAIL")
         return 1

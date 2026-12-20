@@ -5,7 +5,7 @@
 #
 # The folder is the add-on's install folder (the one holding this file); it is the default.
 # Every file named in INSTALL_MANIFEST.txt must be there and must have the content the release
-# was built with. Line endings are ignored, so a copy fetched on Windows compares the same.
+# was built with. Only CRLF pairs are normalized to LF.
 # It ends one of three ways. It reads only; it changes nothing.
 #   "DRIFTLOCK INSTALL CHECK: PASS ..."      exit 0  the copy is complete
 #   "DRIFTLOCK INSTALL CHECK: FAIL"          exit 1  the copy is damaged; the reasons follow
@@ -24,17 +24,114 @@ else
     echo "  no sha256sum or shasum program to check with"
     exit 2
 fi
+for tool in find od awk; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"
+        exit 2
+    fi
+done
+# This sorted list comes from the release builder, independently of the local list.
+inventory='.claude-plugin/plugin.json
+FRIENDS_AND_FAMILY_SETUP.md
+GUIDE.md
+LICENSE
+README.md
+check_install.ps1
+check_install.sh
+skills/engineering-loop/AGENTIC_ENGINEERING_LOOP.md
+skills/engineering-loop/PROJECT_OPERATING_FRAMEWORK.md
+skills/engineering-loop/REVIEWER_BRIEF.md
+skills/engineering-loop/SKILL.md
+skills/engineering-loop/spine/README.md
+skills/engineering-loop/spine/REQUEST_TEMPLATE.md
+skills/engineering-loop/spine/REVIEWER_BRIEF.md
+skills/engineering-loop/spine/REVIEW_STANDARDS.md
+skills/engineering-loop/spine/ask_reviewer.py
+skills/new-verify-skill/SKILL.md
+skills/operating-framework/PROJECT_OPERATING_FRAMEWORK.md
+skills/operating-framework/SKILL.md
+skills/owner-update/SKILL.md
+skills/prove-it/SKILL.md
+skills/reviewer-brief/REVIEWER_BRIEF.md
+skills/reviewer-brief/REVIEW_STANDARDS.md
+skills/reviewer-brief/SKILL.md
+skills/start-project/SETUP.md
+skills/start-project/SKILL.md
+skills/start-project/create_project.py
+skills/start-project/template/AGENTIC_ENGINEERING_LOOP.md
+skills/start-project/template/AGENTS.md
+skills/start-project/template/AGENT_SESSION_PROMPTS.md
+skills/start-project/template/AIPOS.md
+skills/start-project/template/BATCH_LOG.md
+skills/start-project/template/CLAUDE.md
+skills/start-project/template/DECISIONS.md
+skills/start-project/template/OPEN_QUESTIONS.md
+skills/start-project/template/PROJECT_OPERATING_FRAMEWORK.md
+skills/start-project/template/REPO_SPINE_STARTER.md
+skills/start-project/template/REVIEWER_BRIEF.md
+skills/start-project/template/REVIEW_NOTES.md
+skills/start-project/template/ROADMAP.md
+skills/start-project/template/SOUL.md
+skills/start-project/template/START_WITH_AI.md'
+export LC_ALL=C
+if [ -L "$root" ] || [ -L "$manifest" ]; then
+    echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"
+    exit 2
+fi
+# Reject links before descending and reject every unlisted file or directory.
+unsafe=$(cd "$root" && find . ! -type d ! \( -type f -links 1 \) -print) || {
+    echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2
+}
+if [ -n "$unsafe" ]; then echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2; fi
+entries=$(cd "$root" && find . -print) || {
+    echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2
+}
+if printf '%s\n' "$entries" | awk -v list="$inventory" '
+    BEGIN {
+        count = split(list, a, "\n")
+        allow["."] = allow["./INSTALL_MANIFEST.txt"] = 1
+        for (i=1; i<=count; i++) {
+            p = "./" a[i]
+            do { allow[p] = 1 } while (sub(/\/[^/]+$/, "", p))
+        }
+    }
+    !($0 in allow) || seen[$0]++ { exit 7 }
+'; then
+    :
+elif [ "$?" -eq 7 ]; then
+    echo "DRIFTLOCK INSTALL CHECK: FAIL"
+    echo "  unexpected inventory"; exit 1
+else
+    echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"
+    exit 2
+fi
+# Work byte by byte. A successful od supplies the final sentinel.
+normalize() {
+    { od -An -tu1 -v < "$1" && printf 'end\n'; } | awk '
+        $0 == "end" { done=1; next }
+        { for (i=1; i<=NF; i++) {
+            if (cr && $i != 10) bad=1
+            cr=($i == 13)
+            if (!cr) printf "%c", $i
+        }}
+        END { if (!done) exit 1; if (cr || bad) exit 9 }
+    '
+}
 # A plain sh pipeline only reports the last program's status. File descriptor 3
-# goes to the capture, bypassing the hash input. Write the marker only after tr
+# goes to the capture, bypassing the hash input. Write the marker only after normalization
 # succeeded, before its pipe closes and the hasher emits the digest. This also
 # preserves trailing newlines and NUL bytes without writing a temporary file.
 digest() {
     report=$(
         {
-            { tr -d '\r' < "$1" && printf 'read-ok ' >&3; } | hasher
+            { normalize "$1"; case $? in
+                0) printf 'read-ok ' >&3 ;;
+                9) printf 'bad-cr ' >&3 ;;
+            esac; } | hasher
         } 3>&1 2>/dev/null
     ) || return 1
     case "$report" in
+        'bad-cr '*) got=invalid; return 0 ;;
         'read-ok '*) got=${report#'read-ok '} ;;
         *) return 1 ;;
     esac
@@ -89,7 +186,11 @@ while IFS= read -r line || [ -n "$line" ]; do
         ''|[[:space:]]*) bad="$bad  a line of the list cannot be read$nl"; continue ;;
         /*|*..*|*\\*) bad="$bad  a name in the list is not a plain path: $name$nl"; continue ;;
     esac
-    case "$nl$names" in
+    case "${nl}${inventory}${nl}" in
+        *"${nl}${name}${nl}"*) ;;
+        *) bad="$bad  unlisted file${nl}"; continue ;;
+    esac
+    case "${nl}$names" in
         *"$nl$name$nl"*) bad="$bad  named twice in the list: $name$nl"; continue ;;
     esac
     names="$names$name$nl"
@@ -111,6 +212,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     fi
 done < "$manifest"
 
+if [ "$names" != "$inventory$nl" ]; then bad="$bad  incomplete release inventory$nl"; fi
 if [ -z "$expected" ] || [ "$expected" != "$seen" ] || [ "$seen" -lt 1 ]; then
     bad="$bad  the list names $seen files but says it should name '${expected}'$nl"
 fi

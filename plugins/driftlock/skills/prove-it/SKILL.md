@@ -25,17 +25,20 @@ evidence. A passing unit test is evidence about the test.
    real customer data.
 4. **Add a negative control.** Feed one input that must fail and confirm it fails. A check that
    cannot fail proves nothing.
-5. **Check for side effects.** Compare the folder before and after. In a Git repository:
-   `git status --short --ignored`, which also shows new and ignored files. In a plain folder
-   with no Git: list the files with their sizes and times before and after. Say what the run
-   left behind.
+5. **Check for side effects.** Before the run and again afterwards, compare relative names,
+   types and content hashes of the authorized working files, including ignored and already
+   modified files. Include new and deleted files. Do not follow links or read secrets. Use a
+   safe local copy with made-up data. Git status, timestamps and file sizes alone miss edits.
+   Record any unexpected changes and any limits. If the required comparison cannot be made,
+   report NOT VERIFIED. Keep private material out of the evidence.
 6. **Keep the evidence** outside the repository or project folder: the commands, exit codes
    and output, or screenshots for a page. Give its location in the report: for someone who does
    not code, the folder's name and where it sits is enough, with the full path on request.
 7. **Report these four things:** what was driven; the result (PASS, FAIL or NOT VERIFIED, never
-   "mostly"); what was not verified and why; where the evidence is. Use short, plain sentences. A first-project report can also include
-   how to open the result and what to do next. Keep the detail in the evidence. NOT VERIFIED is the result
-   when the check could not be run at all.
+   "mostly"), what was not verified and why, and where the evidence is. Use short, plain sentences.
+   For a first project, include how to open the result and which opening method was tested.
+   A missing opening test makes that claim NOT VERIFIED. Keep the detail in the evidence.
+   NOT VERIFIED is the result when the check could not run at all.
 
 ## What no project skill can skip
 
