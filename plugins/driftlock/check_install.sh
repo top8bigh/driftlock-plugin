@@ -24,6 +24,14 @@ else
     echo "  no sha256sum or shasum program to check with"
     exit 2
 fi
+# Git Bash can inherit a Windows PATH with System32 before its own tools.
+# Windows FIND searches text. Use the shell's own file walker on these hosts.
+case "$(uname -s 2>/dev/null)" in
+    MSYS*|MINGW*|CYGWIN*)
+        if [ -x /usr/bin/find.exe ]; then
+            find() { /usr/bin/find.exe "$@"; }
+        fi ;;
+esac
 for tool in find od awk; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"
@@ -107,9 +115,12 @@ else
 fi
 # Work byte by byte. A successful od supplies the final sentinel.
 normalize() {
-    { od -An -tu1 -v < "$1" && printf 'end\n'; } | awk '
+    { od -An -tu1 -v < "$1" && printf 'end\n'; } | awk -v list="${2:-0}" '
         $0 == "end" { done=1; next }
         { for (i=1; i<=NF; i++) {
+            # A shell variable cannot hold a NUL. Never silently drop one
+            # from the list. Payloads are streamed directly to the hasher.
+            if (list && $i == 0) { bad=1; continue }
             if (cr && $i != 10) bad=1
             cr=($i == 13)
             if (!cr) printf "%c", $i
@@ -150,7 +161,16 @@ if [ ! -f "$manifest" ]; then
     echo "  INSTALL_MANIFEST.txt is missing"
     exit 1
 fi
-if ! ( : < "$manifest" ) 2>/dev/null; then
+# Opening a file proves nothing about the subsequent read. Read the list
+# once and require the same end-of-input signal used for file contents.
+# The last dot keeps command substitution from stripping blank lines.
+if listing=$(normalize "$manifest" 1 2>/dev/null && printf .); then
+    listing=${listing%.}
+elif [ "$?" -eq 9 ]; then
+    echo "DRIFTLOCK INSTALL CHECK: FAIL"
+    echo "  invalid bytes in INSTALL_MANIFEST.txt"
+    exit 1
+else
     echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"
     echo "  INSTALL_MANIFEST.txt is there but may not be read"
     exit 2
@@ -162,11 +182,10 @@ names=""
 first=1
 expected=""
 seen=0
-cr=$(printf '\r')
 nl='
 '
-while IFS= read -r line || [ -n "$line" ]; do
-    line=${line%"$cr"}
+# The here-document supplies the last newline. Strip at most one.
+while IFS= read -r line; do
     if [ "$first" = 1 ]; then
         first=0
         case "$line" in
@@ -210,7 +229,9 @@ while IFS= read -r line || [ -n "$line" ]; do
     if [ "$got" != "$want" ]; then
         bad="$bad  not the released content: $name$nl"
     fi
-done < "$manifest"
+done <<DRIFTLOCK_LIST
+${listing%"$nl"}
+DRIFTLOCK_LIST
 
 if [ "$names" != "$inventory$nl" ]; then bad="$bad  incomplete release inventory$nl"; fi
 if [ -z "$expected" ] || [ "$expected" != "$seen" ] || [ "$seen" -lt 1 ]; then

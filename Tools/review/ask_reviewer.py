@@ -661,8 +661,8 @@ def run(root, home, opts):
     exe = validate_grant(grant, identity, root, int(time.time()))
     agents = checked(root, ".agents", True)
     responses = agents / "review_responses"
-    responses.mkdir(mode=0o700, exist_ok=True)
-    checked(root, ".agents/review_responses", True)
+    if os.path.lexists(responses):
+        checked(root, ".agents/review_responses", True)
     answer_file = responses / opts.request
     if os.path.lexists(answer_file):
         raise Stop("Response exists. Do not reuse a request name.")
@@ -672,6 +672,9 @@ def run(root, home, opts):
             or protected_record(record) != receipt
             or validate_grant(grant, identity, root, int(time.time())) != exe):
         raise Stop("Approval inputs changed. Nothing sent.")
+    checked(root, ".agents", True)
+    responses.mkdir(mode=0o700, exist_ok=True)
+    checked(root, ".agents/review_responses", True)
     # Exclusive reservation prevents a duplicate launch or overwriting an old response.
     with answer_file.open("xb") as output:
         output.write((label + " - PENDING. NO APPROVAL.\n").encode())

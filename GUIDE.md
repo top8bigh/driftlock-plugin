@@ -1,8 +1,14 @@
 # Starting from the repository
 
-Paste `https://github.com/top8bigh/driftlock-plugin` into a file-aware assistant and send it. Try a small idea you can check yourself. For example, "I want an offline page that adds two ticket counts." No special command or separate web page is needed.
+Paste `https://github.com/top8bigh/driftlock-plugin` into a new Claude or ChatGPT chat. Send just the link. Try a small idea you can check yourself. For example, "I want an offline page that adds two ticket counts." No special command or separate web page is needed.
 
-Your assistant may ask before reading or downloading files. You can decline. If it asks you to install software, publish, spend money or give it a password as part of the ordinary first step, stop. It should ask before preparing notes and wait for another yes before building. Use fictional details. Try the finished result yourself. Ask "Prove it" if the assistant omits its report.
+Your assistant may ask before reading or downloading files. You can decline. If it asks you to install software, publish, spend money or give it a password as part of the ordinary first step, stop. A chat can offer a draft for you to read right there. An assistant working in a folder should ask before preparing notes and wait for another yes before building. Use fictional details. Try the finished result yourself. Ask "Prove it" if the assistant omits its report.
+
+## If the chat has no project folder
+
+Ask "What would you like to build?" unless the person already stated their goal or requested something else. For the example above, offer "I can sketch the ticket counter here and show what should happen with two adult tickets and three child tickets. Shall I draft it here?" After agreement, show the draft, expected total and a case that should be rejected. Expected answers alone leave execution NOT VERIFIED.
+
+Give a brief summary for resuming only if the person wants one. Keep it in the conversation. Never send the summary to another assistant or imply it carries permission.
 
 ## For an assistant with file access
 
@@ -23,11 +29,11 @@ The file that carries the project forward is `AGENTS.md`. Keep the folder. Open 
 
 ## Moving from an earlier release
 
-Existing project notes and installed tools stay where they are. Never overwrite them to switch versions. The new optional review helper in `Tools/review/` uses a separate request and permission process. Old permissions do not carry over. Use the GitHub conversation for new work. Ask before adopting any new rules in an existing project.
+Existing project notes and installed tools stay where they are. Never overwrite them to switch versions. The new optional review helper in `Tools/review/` uses a separate request and permission process. Old permissions do not carry over. For new work, open the original GitHub link in a fresh conversation. Ask before adopting any new rules in an existing project.
 
 ## Optional native support
 
-Codex can use this repository's `.agents/skills` collection in a trusted workspace. Claude Code has a marketplace at the root and the plugin in `plugins/driftlock`. Use [the Claude installation procedure](CLAUDE_SETUP.md) only when the person asks for a lasting installation. The one-link conversation does not depend on discovery or plugin installation. A chat without repository access needs [the chat starter](CHAT.txt). Capabilities vary by host.
+Codex can use this repository's `.agents/skills` collection in a trusted workspace. Claude Code has a marketplace at the root and the plugin in `plugins/driftlock`. Use [the Claude installation procedure](CLAUDE_SETUP.md) only when the person asks for a lasting installation. The one-link conversation does not depend on discovery or plugin installation. A chat that can read the first page has enough to begin a draft. If it cannot open the link, use [the chat starter](CHAT.txt). Capabilities vary by host.
 
 ## What a first result means
 

@@ -12,6 +12,17 @@
 #   powershell -NoProfile -Command "& ([scriptblock]::Create((Get-Content -Raw -LiteralPath '<folder>\check_install.ps1'))) '<folder>'"
 param([Parameter(Mandatory = $true)][string]$Root)
 
+# Windows PowerShell can inherit a module search path from a different shell.
+# Hash the normalized bytes directly, without module discovery or a settings change.
+function Get-DriftLockDigest([byte[]]$Bytes) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+}
+
 $bad = New-Object System.Collections.Generic.List[string]
 $unsure = New-Object System.Collections.Generic.List[string]
 $names = New-Object System.Collections.Generic.HashSet[string]
@@ -131,8 +142,7 @@ if ($null -ne $lines) {
         # could not be done, never a damaged file.
         $got = $null
         try {
-            $stream = New-Object System.IO.MemoryStream(, $bytes)
-            $got = ([string](Get-FileHash -InputStream $stream -Algorithm SHA256 -ErrorAction Stop).Hash).ToLowerInvariant()
+            $got = [string](Get-DriftLockDigest $bytes)
         } catch {
             $got = $null
         }
