@@ -1,3 +1,3 @@
-DriftLock hybrid 0.1.3
-Content SHA-256 1591b090a25ff887ef4b7b9f3699ea521084dde92b4c8624afb9aa5c481ee158
-Built from the DriftLock source at commit ea4424cc4238.
+DriftLock hybrid 0.1.4
+Content SHA-256 e9497a90a0a2498376200e2caef87e06eea9c77e023b7fbe4f42c8653487c67c
+Built from the DriftLock source at commit c7467af96fd4.
