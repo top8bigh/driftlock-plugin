@@ -392,7 +392,8 @@ def consume_once(grant):
 
 def validate_grant(grant, identity, root, now):
     extras = {"executable", "executable_sha256", "approved_at", "expires_at",
-              "user_billing_verified", "api_key_sha256",
+              "user_billing_verified", "api_key_sha256", "keyless_billing_verified",
+              "model_fallback_verified",
               "max_cost_cents", "cost_control_verified", "isolation_verified", "roles_verified"}
     if type(grant) is not dict or set(grant) != set(identity) | extras:
         raise Stop("No complete owner permission for this request.")
@@ -408,6 +409,8 @@ def validate_grant(grant, identity, root, now):
         raise Stop("The owner must verify the provider cap and isolated launcher first.")
     if grant["roles_verified"] is not True:
         raise Stop("The owner must verify the actual model providers.")
+    if grant["model_fallback_verified"] is not True:
+        raise Stop("The operator must verify this client cannot fall back to another model.")
     approved_credential(identity["provider"], grant)
     exe = Path(grant["executable"])
     if ".." in exe.parts or not exe.is_absolute() or str(exe).startswith(("\\\\", "//")) or exe.is_relative_to(root):
@@ -434,8 +437,12 @@ def approved_credential(provider, grant):
     key = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}[provider]
     value = os.environ.get(key)
     expected = grant["api_key_sha256"]
+    if type(grant["keyless_billing_verified"]) is not bool:
+        raise Stop("State whether a keyless billing route was verified.")
     # A separately verified keyless client may never inherit a key.
     if expected is None and value is None:
+        if grant["keyless_billing_verified"] is not True:
+            raise Stop("A keyless client needs its payer verified in the provider's own controls.")
         return {}
     if not value or not value.strip() or digest(value.encode("utf-8")) != expected:
         raise Stop("Reviewer credentials differ from the approved billing route.")
@@ -705,8 +712,9 @@ def run(root, home, opts):
         code, status = outcome(identity, complete, answer, same)
         reason = "" if same else " - STALE OR UNVERIFIABLE"
         text = answer[1] if answer else "No usable structured response."
-        if answer and answer[0] == "GREENLIGHT" and answer[2] != opts.model:
-            text = "Actual model missing or different. Advisory only.\n" + text
+        if answer and answer[2] != opts.model:
+            note = "Advisory only." if answer[0] == "GREENLIGHT" else "This result cannot approve."
+            text = "Actual model missing or different. " + note + "\n" + text
         if SENSITIVE.search(text):
             text, code, status = "Response withheld because it may contain private data.", 3, "NO VERDICT"
         result = f"{label} - {status}{reason}\n{identity['kind']} - {identity['packet_sha256']}\n\n{text}\n"

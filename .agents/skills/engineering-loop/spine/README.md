@@ -32,6 +32,8 @@ The grant is exactly the preview JSON plus the following fields. Do not put an a
 | `max_cost_cents` and `cost_control_verified` | Explicit, nonnegative limit in US cents and a boolean confirming an independent provider or account spending control. Zero requires a confirmed no-additional-charge route. |
 | `user_billing_verified` | Set to true only after verifying the actual account, all costs and quota belong to the user or their authorized organization. Never use the publisher's resources for someone else's work, even with a zero cost limit. |
 | `api_key_sha256` | Lowercase SHA-256 of the exact UTF-8 key for this user and provider, computed privately by the operator. Use JSON null only for an independently verified isolated keyless client with no matching key in its environment. |
+| `keyless_billing_verified` | Boolean. With a null `api_key_sha256` it must be true, set only after the operator has seen in the provider's own controls which account the keyless client signs in as, that the account is the user's and that it has a spending limit. An unknown payer keeps review off. |
+| `model_fallback_verified` | Boolean confirming the operator tested that this exact client, asked for a model that is unavailable, fails without sending the packet to another model. If the client can substitute a model, keep review off. |
 | `roles_verified` | Boolean confirming that the operator checked both actual model providers and roles against the preview. Project notes alone cannot establish independence. |
 | `isolation_verified` | Boolean confirming the operator separately tested this exact client and provider, with tools disabled or restricted as specified and the expected account, in an isolated environment. Never set this from a documentation claim. |
 
@@ -41,7 +43,7 @@ Run the helper only from the restricted account. Only after the owner approves t
 
 ## Before enabling a client
 
-Earlier grants lack the billing checks and must be replaced. Check the account
+Earlier grants lack the billing and model checks and must be replaced. The helper reads the model that answered only after the packet was sent, so the no-fallback check must be done before, by the operator. A reply from a different model is flagged on every verdict and can never approve. Check the account
 in the provider's own controls. Verify there is no fallback to another account,
 shared quota or paid service. If uncertain, keep outside review off. A matching
 key fingerprint checks for substitution and cannot establish who pays.

@@ -56,13 +56,18 @@ def verify(root):
             raise Damaged()
     # The compiler fixes the inventory and hashes independently of the local list.
     # The verifier itself and the source receipt are covered by the trusted host.
+    # So PASS means the copy agrees with its own list, not that it is the official release.
     anchored = ("\n".join(sorted(released)) + "\n").encode()
     if (not {"SOURCE.txt", "Tools/check.py"} <= names or
-            hashlib.sha256(anchored).hexdigest() != "3eca13b23bc067f2ee0eb3365eb997614b8bcce1f34a2dddc886decdb4f2d0b4"):
+            hashlib.sha256(anchored).hexdigest() != "3987dbbdb7461978f94aeb6b7918a8dc4b44df1cbf2454d806cf46a083739f9a"):
         raise Damaged()
     # Work only in a fresh copy. Never descend into unlisted directories or linked objects.
-    dirs = {str(parent).replace("\\", "/") for name in seen for parent in Path(name).parents}
+    # Directory names must match exactly. Two spellings of one name are refused.
+    dirs = {str(parent).replace("\\", "/") for name in names for parent in Path(name).parents}
+    if len({d.casefold() for d in dirs}) != len(dirs):
+        raise Damaged()
     actual = set()
+    folders = set()
     def inventory(folder):
         for item in folder.iterdir():
             rel = item.relative_to(root).as_posix()
@@ -72,8 +77,9 @@ def verify(root):
             if stat.S_ISDIR(info.st_mode):
                 if rel == ".git":
                     continue
-                if rel.casefold() not in dirs:
+                if rel not in dirs or rel.casefold() in folders:
                     raise Damaged()
+                folders.add(rel.casefold())
                 inventory(item)
             else:
                 key = rel.casefold()
