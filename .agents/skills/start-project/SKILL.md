@@ -23,4 +23,5 @@ new project's instructions and constraints again. Stay in the same conversation.
 that one local step. Follow the complete proof procedure in the new project's `AIPOS.md`
 automatically. Give the result, limits, evidence location and how to open it in a short message.
 An unavailable browser is NOT VERIFIED for a visual claim. Never install, publish or send files
-to another provider as part of this first step.
+to another provider as part of this first step. After a first PASS the starter's step 9 allows
+one optional offer to save the project online. Follow it exactly. A no ends it for good.

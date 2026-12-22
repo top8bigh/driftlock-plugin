@@ -4,6 +4,8 @@ Paste `https://github.com/top8bigh/driftlock-plugin` into a new Claude or ChatGP
 
 Your assistant may ask before reading or downloading files. You can decline. If it asks you to install software, publish, spend money or give it a password as part of the ordinary first step, stop. A chat can offer a draft for you to read right there. An assistant working in a folder should ask before preparing notes and wait for another yes before building. Use fictional details. Try the finished result yourself. Ask "Prove it" if the assistant omits its report.
 
+After your first checked result, an assistant working in your folder may offer once to keep a private backup in your own GitHub account, so you can carry on from another device or assistant. It is optional and everything works without it. Say no and it should not ask again. If you say yes, you sign in on GitHub's own page. Never give an assistant your password.
+
 ## If the chat has no project folder
 
 Ask "What would you like to build?" unless the person already stated their goal or requested something else. For the example above, offer "I can sketch the ticket counter here and show what should happen with two adult tickets and three child tickets. Shall I draft it here?" After agreement, show the draft, expected total and a case that should be rejected. Expected answers alone leave execution NOT VERIFIED.
