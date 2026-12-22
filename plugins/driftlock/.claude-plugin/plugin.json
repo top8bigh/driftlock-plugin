@@ -1,6 +1,6 @@
 {
   "name": "driftlock",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Plan a small project, verify its first result and keep a portable handoff.",
   "license": "MIT",
   "repository": "https://github.com/top8bigh/driftlock-plugin",

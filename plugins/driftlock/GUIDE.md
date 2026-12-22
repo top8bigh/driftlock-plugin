@@ -4,7 +4,7 @@ Paste `https://github.com/top8bigh/driftlock-plugin` into a new Claude or ChatGP
 
 Your assistant may ask before reading or downloading files. You can decline. If it asks you to install software, publish, spend money or give it a password as part of the ordinary first step, stop. A chat can offer a draft for you to read right there. An assistant working in a folder should ask before preparing notes and wait for another yes before building. Use fictional details. Try the finished result yourself. Ask "Prove it" if the assistant omits its report.
 
-After your first checked result, an assistant working in your folder may offer once to keep a private backup in your own GitHub account, so you can carry on from another device or assistant. It is optional and everything works without it. Say no and it should not ask again. If you say yes, you sign in on GitHub's own page, and it asks before each save and shows you where the files are going. Never give an assistant your password.
+After your first checked result, an assistant working in your folder may offer once to keep a private backup in your own GitHub account, so you can carry on from another device or assistant. It is optional and everything works without it. Say no and it should not ask again. If you say yes, you sign in on GitHub's own page, and it asks before each save and shows you where the files are going. After the first backup it should not bring saving up again unless you ask. Never give an assistant your password.
 
 ## If the chat has no project folder
 
