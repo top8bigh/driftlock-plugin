@@ -58,7 +58,7 @@ def verify(root):
     # The verifier itself and the source receipt are covered by the trusted host.
     anchored = ("\n".join(sorted(released)) + "\n").encode()
     if (not {"SOURCE.txt", "Tools/check.py"} <= names or
-            hashlib.sha256(anchored).hexdigest() != "0e733577ed34de04317a051572514e7e32b7a64698098672d7213bb936767dc7"):
+            hashlib.sha256(anchored).hexdigest() != "3eca13b23bc067f2ee0eb3365eb997614b8bcce1f34a2dddc886decdb4f2d0b4"):
         raise Damaged()
     # Work only in a fresh copy. Never descend into unlisted directories or linked objects.
     dirs = {str(parent).replace("\\", "/") for name in seen for parent in Path(name).parents}

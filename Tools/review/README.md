@@ -30,6 +30,8 @@ The grant is exactly the preview JSON plus the following fields. Do not put an a
 | `executable` and `executable_sha256` | Absolute, non-linked path and verified lowercase SHA-256 of an approved native client outside the project. |
 | `approved_at` and `expires_at` | Owner-approved UTC epoch seconds. Use the shortest practical window, at most one day. |
 | `max_cost_cents` and `cost_control_verified` | Explicit, nonnegative limit in US cents and a boolean confirming an independent provider or account spending control. Zero requires a confirmed no-additional-charge route. |
+| `user_billing_verified` | Set to true only after verifying the actual account, all costs and quota belong to the user or their authorized organization. Never use the publisher's resources for someone else's work, even with a zero cost limit. |
+| `api_key_sha256` | Lowercase SHA-256 of the exact UTF-8 key for this user and provider, computed privately by the operator. Use JSON null only for an independently verified isolated keyless client with no matching key in its environment. |
 | `roles_verified` | Boolean confirming that the operator checked both actual model providers and roles against the preview. Project notes alone cannot establish independence. |
 | `isolation_verified` | Boolean confirming the operator separately tested this exact client and provider, with tools disabled or restricted as specified and the expected account, in an isolated environment. Never set this from a documentation claim. |
 
@@ -38,6 +40,12 @@ Run the helper only from the restricted account. Only after the owner approves t
 **Single use.** The helper displays a receipt name `used-<grant digest>.json` and a random launch value. The independent operator must verify the grant and create that exact new file with the displayed JSON in the same protected directory, using exclusive creation. Never replace, reset or delete a receipt. Press Enter only after recording use. Any other input cancels. The project and assistant must never create this record. It is spent even on an interrupted launch. A second attempt needs a fresh request, fresh authorization and a new receipt. Never retry an uncertain charge automatically.
 
 ## Before enabling a client
+
+Earlier grants lack the billing checks and must be replaced. Check the account
+in the provider's own controls. Verify there is no fallback to another account,
+shared quota or paid service. If uncertain, keep outside review off. A matching
+key fingerprint checks for substitution and cannot establish who pays.
+Keep keys and fingerprints out of chats, project notes and logs.
 
 Require a trusted installation where the assistant's account cannot change the executable or replace it through any parent directory. The helper checks a file hash before launch. That does not lock the path. Keep the runner off if this cannot be guaranteed. A linked parent is refused, including a linked `/etc` on macOS. Use resource limits for the client. Client output is buffered before the response size check. Live authentication and Windows permission handling need verification on the actual machine.
 

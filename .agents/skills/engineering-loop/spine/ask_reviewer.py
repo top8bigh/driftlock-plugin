@@ -26,8 +26,8 @@ SCHEMA = {"type": "object", "properties": {"review": {"type": "string"},
           "blockers": {"type": "array", "items": {"type": "string"}},
           "verdict": {"type": "string", "enum": list(VERDICTS)}},
           "required": ["review", "verdict", "blockers"], "additionalProperties": False}
-STANDARDS = "7d7ab909f632f8f68ca0657951396bfdd49893ad5eea14efd4bc5cdff78135ac"
-LENGTH = 13394
+STANDARDS = "c90f8055843e30b83d85ffecbbaa74c53ab318c07436aed118d4eb52a7e40482"
+LENGTH = 13565
 BRIEF = "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f"
 KINDS = {"scope", "diff", "risk", "qa", "audit", "artifact", "backlog"}
 SENSITIVE = re.compile(r"(?i)(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|(?<![\w-])(?:sk-|gh[pousr]_|github_pat_)[\w-]{12,}"
@@ -392,6 +392,7 @@ def consume_once(grant):
 
 def validate_grant(grant, identity, root, now):
     extras = {"executable", "executable_sha256", "approved_at", "expires_at",
+              "user_billing_verified", "api_key_sha256",
               "max_cost_cents", "cost_control_verified", "isolation_verified", "roles_verified"}
     if type(grant) is not dict or set(grant) != set(identity) | extras:
         raise Stop("No complete owner permission for this request.")
@@ -407,6 +408,7 @@ def validate_grant(grant, identity, root, now):
         raise Stop("The owner must verify the provider cap and isolated launcher first.")
     if grant["roles_verified"] is not True:
         raise Stop("The owner must verify the actual model providers.")
+    approved_credential(identity["provider"], grant)
     exe = Path(grant["executable"])
     if ".." in exe.parts or not exe.is_absolute() or str(exe).startswith(("\\\\", "//")) or exe.is_relative_to(root):
         raise Stop("Reviewer must be an approved local executable outside the project.")
@@ -426,7 +428,21 @@ def validate_grant(grant, identity, root, now):
     return exe
 
 # Two narrowly scoped clients. Work only from a fresh scratch directory.
-def isolated_env(provider, scratch):
+def approved_credential(provider, grant):
+    if grant["user_billing_verified"] is not True:
+        raise Stop("The operator must verify the user's own billing account.")
+    key = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}[provider]
+    value = os.environ.get(key)
+    expected = grant["api_key_sha256"]
+    # A separately verified keyless client may never inherit a key.
+    if expected is None and value is None:
+        return {}
+    if not value or not value.strip() or digest(value.encode("utf-8")) != expected:
+        raise Stop("Reviewer credentials differ from the approved billing route.")
+    return {key: value}
+
+
+def isolated_env(provider, scratch, grant):
     env = {key: os.environ[key] for key in
            ("SystemRoot", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "LANG", "LC_CTYPE", "TZ")
            if key in os.environ}
@@ -438,9 +454,7 @@ def isolated_env(provider, scratch):
                 "GIT_ALLOW_PROTOCOL": "file", "GIT_TERMINAL_PROMPT": "0",
                 "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
                 "CLAUDE_CODE_SKIP_PROMPT_HISTORY": "1"})
-    key = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}[provider]
-    if key in os.environ:
-        env[key] = os.environ[key]
+    env.update(approved_credential(provider, grant))
     return env
 
 
@@ -521,7 +535,7 @@ def run_reviewer(exe, opts, grant, prompt):
         if scratch.is_relative_to(Path.cwd()):
             raise Stop("Review scratch must be outside the project.")
         args = make(exe, scratch, opts, grant)
-        env = isolated_env(provider, scratch)
+        env = isolated_env(provider, scratch, grant)
         seconds = min(opts.seconds, grant["expires_at"] - int(time.time()))
         if seconds <= 1:
             raise Stop("No remaining time for the review.")
