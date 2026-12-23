@@ -1,6 +1,6 @@
 ---
 name: engineering-loop
-description: "Plan or follow an approved repository workflow with distinct scope and change reviews. Do not start a project, run paid reviews or assume authority to commit."
+description: "Plan or follow an approved repository workflow with distinct scope and change reviews. Use when asked to build the next feature in a project that has review gates. Do not start a project, run paid reviews or assume authority to commit."
 ---
 
 # Engineering loop

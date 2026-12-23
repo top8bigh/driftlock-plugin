@@ -1,6 +1,6 @@
 ---
 name: start-project
-description: "Turn an idea into a new DriftLock project and propose one checked first step. Use for a requested new project, never to reinitialize existing work or answer a general question."
+description: "Turn an idea into a new DriftLock project and propose one checked first step. Use when someone describes something they want to make or asks to start a project, never to reinitialize existing work or answer a general question."
 ---
 
 # Start a project

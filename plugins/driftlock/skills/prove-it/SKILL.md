@@ -1,6 +1,6 @@
 ---
 name: prove-it
-description: "Verify a finished claim with a real local check, bad case and saved evidence. Use before reporting completion or on a request for proof. Do not create a checker or modify the product."
+description: "Verify a finished claim with a real local check, bad case and saved evidence. Use before reporting completion, or when asked whether something works or for proof. Do not create a checker or modify the product."
 ---
 
 # Prove it

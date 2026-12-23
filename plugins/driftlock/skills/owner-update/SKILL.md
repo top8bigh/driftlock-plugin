@@ -1,6 +1,6 @@
 ---
 name: owner-update
-description: "Give a plain-language progress report from known evidence when asked where things stand. Do not start work or treat a status question as approval."
+description: "Give a plain-language progress report from known evidence when asked where things stand, what changed or what is left, including a bare \"ketchup\" or \"catch me up\". Do not start work or treat a status question as approval."
 ---
 
 # Owner update

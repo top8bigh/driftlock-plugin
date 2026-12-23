@@ -1,6 +1,6 @@
 ---
 name: reviewer-brief
-description: "Inspect authorized scope or changes as an independent read-only reviewer. Use only when asked to review, never to implement a fix or contact another provider."
+description: "Inspect authorized scope or changes as an independent read-only reviewer. Use when asked to review or check someone's work, never to implement a fix or contact another provider."
 ---
 
 # Review without editing

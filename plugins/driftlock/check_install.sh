@@ -59,7 +59,11 @@ skills/new-verify-skill/SKILL.md
 skills/operating-framework/PROJECT_OPERATING_FRAMEWORK.md
 skills/operating-framework/SKILL.md
 skills/owner-update/SKILL.md
+skills/project-health/SKILL.md
+skills/project-health/health.py
 skills/prove-it/SKILL.md
+skills/recovery-copy/SKILL.md
+skills/recovery-copy/recover.py
 skills/reviewer-brief/REVIEWER_BRIEF.md
 skills/reviewer-brief/REVIEW_STANDARDS.md
 skills/reviewer-brief/SKILL.md

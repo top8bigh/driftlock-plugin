@@ -1,6 +1,6 @@
 ---
 name: new-verify-skill
-description: "Create a reusable local verification procedure only when requested for this project. For checking a single result use prove-it."
+description: "Create a reusable local verification procedure for this project when the owner wants a result to keep working, and only after they agree. For checking a single result use prove-it."
 ---
 
 # New verification skill

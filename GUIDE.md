@@ -6,6 +6,22 @@ Your assistant may ask before reading or downloading files. You can decline. If 
 
 After your first checked result, an assistant working in your folder may offer once to keep a private backup in your own GitHub account, so you can carry on from another device or assistant. It is optional and everything works without it. Say no and it should not ask again. If you say yes, you sign in on GitHub's own page, and it asks before each save and shows you where the files are going. After the first backup it should not bring saving up again unless you ask. Never give an assistant your password.
 
+## Just say what you want
+
+You never need a command or a special word. Say things the way you would to a person: "is it working?", "where are we?", "ketchup" (catch me up), "can you review this?", "I'm moving to another assistant". A question is only a question: asking about something never starts work or approves a change. Now and then the assistant may suggest one optional extra. Saying no, or saying nothing, is always fine, and it should not ask again.
+
+## Picking up where you left off
+
+An assistant working in your folder keeps a short checkpoint in the project's own notes at natural stopping points: what you asked for, what is done, what was checked, what failed and what comes next. Say "where were we?" in a new session, or to a different assistant, and it should read that, compare it with the real files and give you a short recap before doing anything. It does not carry on by itself. A note saying you approved something is only a record, so it names the next step and waits for your word. A chat with no folder cannot keep a checkpoint. Ask it for a handoff note to copy.
+
+## Going back
+
+Before a change that could break something that already works, an assistant working in your folder may ask once whether you want a copy of the working version kept first. The copy stays on your device, in a folder beside the project. Nothing is uploaded. Say no and it should not ask again. To go back later, say "can we go back?". It shows you how the earlier version differs and, after your yes, puts it in a new folder beside your project. Nothing you have now is replaced, so newer work is not lost. Anything put back into the project is a separate step you agree to.
+
+## Checking an existing project
+
+Ask "is this project set up right?" or "can we pick this up again?". An assistant working in your folder can look the project over without changing anything and tell you, in a sentence or two, whether its notes are in order, out of date or missing something. That is a check of the notes, not a test of what you built. It only reads. It will not update or repair anything unless you then ask it to, and it shows you what would change first.
+
 ## If the chat has no project folder
 
 Ask "What would you like to build?" unless the person already stated their goal or requested something else. For the example above, offer "I can sketch the ticket counter here and show what should happen with two adult tickets and three child tickets. Shall I draft it here?" After agreement, show the draft, expected total and a case that should be rejected. Expected answers alone leave execution NOT VERIFIED.

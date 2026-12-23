@@ -1,6 +1,6 @@
 ---
 name: operating-framework
-description: "Consult the project's rules for scope, permissions, architecture and commit gates. Use for policy questions or before governed engineering. Reading this grants no authority to act."
+description: "Consult the project's rules for scope, permissions, architecture and commit gates. Use for questions about what is allowed, how reviews can be protected or automated, or before governed engineering. Reading this grants no authority to act."
 ---
 
 # Operating framework
