@@ -16,7 +16,11 @@ An assistant working in your folder takes one small step, proves it and stops. W
 
 ## A second opinion
 
-The assistant that built something is not the best judge of it. Say "get a second opinion" and it will prepare one file, tell you what is in it and wait. You take that file to a different assistant of your own, in a fresh conversation, and bring the answer back. Nothing is sent for you, and it uses only accounts you already have. The answer is advice: your assistant checks each point, records it and asks before fixing anything. You can skip this entirely.
+Say "get a second opinion". Your assistant will tell you what it wants to include and wait for you to agree. It will then prepare one file for you to open and check. Leave out anything you want to keep private.
+
+If you choose to continue, take the file to another assistant of your own in a fresh conversation and bring the answer back. Nothing is sent for you. Your usual account limits and charges apply.
+
+Your assistant will check the suggestions against your work and ask before making changes. Another assistant from the same company can still help, although it may share some of the same blind spots. A second opinion cannot replace required checks or approvals. You can skip it entirely.
 
 ## Picking up where you left off
 
