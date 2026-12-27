@@ -18,4 +18,6 @@ None. Wait for a separate yes before building.
 
 ## Later
 
-Keep future ideas as proposals. Use `OPEN_QUESTIONS.md` for unresolved choices.
+{{LATER}}
+
+Steps listed here are proposals in the order they would be taken. None is approved. Use `OPEN_QUESTIONS.md` for unresolved choices.

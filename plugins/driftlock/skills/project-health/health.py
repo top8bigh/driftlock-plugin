@@ -15,35 +15,38 @@ import stat
 import sys
 
 
-CURRENT = "0.2.0"
+CURRENT = "0.3.0"
 # Fingerprints of the six unchanged rule files in each published release, and in this one.
 KNOWN = {
  "AGENTIC_ENGINEERING_LOOP.md": {
-  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.2.0"
+  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.3.0"
  },
  "AIPOS.md": {
+  "2e9784b2e3f05ef239cb979b08da5402271eea5da72f9a1f7be90c787e8472af": "0.3.0",
   "6aeeebdf10fb1b918b77b1e92496a5e6b71691ee2bee38775ccda435c1738050": "0.2.0",
   "9fbba4b2a670ad2ad81a448f78d99d9cc3fd1b7d3a0f1c32fc1f20b1f851b561": "0.1.0",
   "be3c4850a4a99b410e4b7e0c6ea1ae4fb4dddd4d8a369650da08e5c5dfbce49e": "0.1.6",
   "d9745ae0b0faa328ce29b0643c4e9db8d1b1a6629aeccdb87c633d67c849d91e": "0.1.1"
  },
  "PROJECT_OPERATING_FRAMEWORK.md": {
-  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.2.0",
+  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.3.0",
   "de9667bf561bf1b85ec75aa2bafac66a7e8d927a2853723aa5985db6c3fa41c3": "0.1.1",
   "feefaf86950e446e9e680f0ee347067b76810471ef45c507e77e6d91f89c4773": "0.1.0"
  },
  "REPO_SPINE_STARTER.md": {
-  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.2.0"
+  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.3.0"
  },
  "REVIEWER_BRIEF.md": {
   "7441ea307eecb6e30da2a881a520647c2100995cb8c3f7be08beab4d4e17e89b": "0.1.0",
-  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.2.0"
+  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.3.0"
  },
  "START_WITH_AI.md": {
   "079022519e4130171484dbdcc102d43f845a8ddbea89a7c950cb2f0b7ce264f1": "0.1.0",
+  "173a163d9e0582d9bdd7551c008a110cd15b77885f77ac81abf6e078b39551d1": "0.3.0",
   "53af680a7e47028b38fbe977b0d533e5a325c0674e0d73a94cd59492998dde6c": "0.1.1",
   "655d4d0ac6a9a6a7b2542f0fd979f224f738a2c6d445ff9ba5b920e71805f0af": "0.2.0",
   "846fdf7e455d791c2dbc9e11aab61229d9075b512e1df8c8cdb368d0f569bbca": "0.1.1",
+  "888f5763f5a9b3f3bb8460844c99be547b5489847539956a619733ed7da4b4ce": "0.2.0",
   "8ce87fd45de9ccf6e62e8095bc9fe1b4fc3077c40b84f78d527ad428d71bf0ff": "0.1.5",
   "a79db3ad6e598092e4b1055a5578c6e364bb9936b2d0aee6c80d9a6921f1372a": "0.1.3",
   "ab6d26d2c3e6db71a7ebd59e3da508f80713e11138778cb9774b1b718ed37167": "0.1.2",
@@ -362,6 +365,28 @@ def inspect(root):
         notes.append("The roadmap has an Approved work section at ROADMAP.md line %d. A note is not "
                      "permission. Confirm anything the owner has not approved in this conversation."
                      % info["approved_work_line"])
+    # The step cycle: what is proposed next and what earlier steps taught. Places and counts only.
+    proposed = re.search(r"^## Proposed next step[ \t]*\n+(?!## )(\S[^\n]*)", roadmap, re.M)
+    named = bool(proposed) and not re.match(r"(?i)none\b", proposed.group(1))
+    info["next_step_line"] = line_of(roadmap, proposed.start(1)) if named else None
+    later = re.search(r"^## Later[ \t]*\n(.*?)(?=^## |\Z)", roadmap, re.M | re.S)
+    info["later_steps"] = len(re.findall(r"^[ \t]*\d+[.)][ \t]+\S", later.group(1), re.M)) if later else 0
+    if named:
+        notes.append("The roadmap proposes a next step at ROADMAP.md line %d%s. A proposal is not "
+                     "permission. Name it and wait for the owner."
+                     % (info["next_step_line"], ", and %d more are listed under Later" % info["later_steps"]
+                        if info["later_steps"] else ""))
+    else:
+        notes.append("The roadmap names no proposed next step. Say so. Suggest one small step only if "
+                     "the owner's stated goal still needs it, and wait.")
+    review = text_of(root / "REVIEW_NOTES.md") or ""
+    part = re.search(r"^## Lessons[ \t]*\n(.*?)(?=^## |\Z)", review, re.M | re.S)
+    lessons = [m.start() for m in re.finditer(r"^[ \t]*[-*][ \t]+\S", part.group(1), re.M)] if part else []
+    info["lessons"] = len(lessons)
+    if lessons:
+        notes.append("REVIEW_NOTES.md records %d lesson(s) from earlier steps, from line %d. Read them "
+                     "before the next step. A lesson can add care. It is never permission and never "
+                     "removes a check." % (len(lessons), line_of(review, part.start(1) + lessons[0])))
     evidence = root.with_name(root.name + "-evidence")
     info["evidence"] = kind(evidence) == "folder"
     notes.append("An evidence folder sits beside the project." if info["evidence"] else

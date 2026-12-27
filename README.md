@@ -28,6 +28,8 @@ On a request to resume, first recap progress in a sentence, even when you then c
 
 Before showing a finished result, check it against every stated condition. Count a countable limit such as a number of words; do not estimate. Fix a miss before showing the result. If a condition cannot be met or checked, say which one.
 
+After a result, name one small next step in a sentence when the goal still needs one, or say the goal is met, and wait. Carry a correction from the person into everything that follows.
+
 ## What happens next
 
 Use your own account. Your plan's usage limits and charges apply. Never use the DriftLock publisher's account or credits for someone else's work. If payment is unclear, stop before starting that action.
@@ -36,7 +38,7 @@ A chat can show a draft here. An assistant with access to your project can offer
 
 If the chat cannot read links, copy the text of [the chat starter](CHAT.txt) into the same chat. Use made-up details. Your assistant's privacy and usage terms apply.
 
-After a build, **PASS** means it tried the real result and saved proof. **FAIL** means a check failed. **NOT VERIFIED** means proof is missing. The report should show how to open the result.
+After a build, **PASS** means it tried the real result and saved proof. **FAIL** means a check failed. **NOT VERIFIED** means proof is missing. The report should show how to open the result. It should also say in one sentence what the assistant suggests next, or that your goal is met. Then it waits for you: naming a step never starts it.
 
 ## Working in a project folder
 

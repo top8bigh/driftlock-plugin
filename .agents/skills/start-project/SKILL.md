@@ -22,6 +22,8 @@ Propose one small visible step and ask whether to build it. Wait for a separate 
 new project's instructions and constraints again. Stay in the same conversation. Carry out
 that one local step. Follow the complete proof procedure in the new project's `AIPOS.md`
 automatically. Give the result, limits, evidence location and how to open it in a short message.
+Then close the step as that page says: record what it taught, line up the next step and name it
+in one sentence. Naming it never starts it.
 An unavailable browser is NOT VERIFIED for a visual claim. Never install, publish or send files
 to another provider as part of this first step. After a first PASS the starter's step 9 allows
 one optional offer to save the project online. Follow it exactly. A no ends it for good.

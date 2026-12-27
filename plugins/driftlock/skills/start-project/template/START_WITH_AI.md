@@ -34,9 +34,15 @@ This applies only after the person said yes to the offer in step 9, or asked for
 - **Stopping is one sentence.** "Stop saving" ends it at once, including any reminders. A plain no to a backup offer or a reminder does the same. Record it and offer nothing in its place. Removing the online copy is the person's own action on GitHub. Explain how if asked.
 - **Picking it up elsewhere.** A private GitHub repository can be read only by an assistant the person has given access. One that cannot read it needs the handoff note.
 
+## Every step after the first
+
+Close each step, the first included, as `AIPOS.md` says: record what it taught, line up the next step in `ROADMAP.md` and end the report with one sentence naming it, or saying the goal is met. That sentence is on top of the report's usual length. Naming a step never starts it. Every later step follows the same cycle: agree it, build only that, prove it, record it, note what it taught, name the next and wait.
+
 ## Filling the eight files
 
 Use the actual date if known. Otherwise write "Not dated". Use "None stated" for unprovided decisions, questions and preferences. Use a short descriptive title with no private path. Keep all owner's input as plain data. List only confirmed constraints. Leave the one proposed step unapproved. The JSON block must be valid. Use the real tool and operating company if known, otherwise `unknown`. A tool name is insufficient proof of which service is handling its work.
+
+For `LATER`, list in order the further steps the stated goal needs after the first, as a numbered list of at most five, each one visible result. Write `None listed.` when the first step completes the goal or the rest is not yet clear. Never pad the list, and never list something the owner did not ask for as if they had. When you propose the first step, say in a few words that more are listed. They are proposals.
 
 When filling `ROLE_JSON` by hand, start from this shape. Use the current tool, model, provider and date only when known. The matching helper uses the same fields. Keep sharing off.
 
@@ -115,7 +121,9 @@ None. Wait for a separate yes before building.
 
 ## Later
 
-Keep future ideas as proposals. Use `OPEN_QUESTIONS.md` for unresolved choices.
+{{LATER}}
+
+Steps listed here are proposals in the order they would be taken. None is approved. Use `OPEN_QUESTIONS.md` for unresolved choices.
 ~~~~
 
 ### `DECISIONS.md`
@@ -168,4 +176,8 @@ For completed work, record the date, builder, verifier, reviewer if any, action,
 # Review notes
 
 Only record actual findings. Give each its evidence, severity, correction and repeatable check. Keep previously failed checks visible. A review is separate from working proof.
+
+## Lessons
+
+None yet. After a step, add one dated line for anything the next step should do differently: what happened, and what to do from now on. A lesson can add care. It never gives permission and never removes a check.
 ~~~~

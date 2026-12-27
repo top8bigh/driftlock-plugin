@@ -23,8 +23,8 @@ ALL = CORE | FIXED | {PROMPTS}
 FENCE = re.compile(r"^### `([A-Z_]+\.md)`\n\n~~~~markdown\n(.*?)^~~~~$", re.MULTILINE | re.DOTALL)
 SLOT = re.compile(r"\{\{([A-Z_]+)}}")
 REQUIRED = {"consent", "name", "goal", "step", "check", "tool", "provider"}
-OPTIONAL = {"model", "preference", "decisions", "questions", "date"}
-TEMPLATE_DIGEST = "aedd0fcf90b2172f3a5b499a8ffa88ae639418beddb449809595be122d7a481f"
+OPTIONAL = {"model", "preference", "decisions", "questions", "date", "later"}
+TEMPLATE_DIGEST = "1f4cc57685807b10963a01b5af5b592b05772e89a181979a6990c495931840c0"
 PRIVATE = re.compile(r"(?i)(?:(?<![a-z0-9_])[a-z]:[\\/]|https?://[^/\s?#]*@|/(?:Users|home)/|~[/\\]|[\w.+-]+@[\w.-]+\.[a-z]{2,}"
                      r"|(?:password|token|api[_ -]?key|secret)\s*[:=]\s*\S+|(?:sk-|ghp_)\S{8,})")
 RESERVED = re.compile(r"^(CON|AUX|NUL|PRN|COM[1-9]|LPT[1-9])$", re.I)
@@ -53,7 +53,11 @@ def settings(data):
         raise ValueError("Supply all required setup details and no extra fields.")
     if data["consent"] != "setup":
         raise ValueError("Setup requires the owner's agreement.")
-    for k, value in data.items():
+    # Later steps are a short ordered list. Every other detail is one line of text.
+    listed = data.get("later", ["none"])
+    if type(listed) is not list or not 1 <= len(listed) <= 5 or any(len(str(item)) > 300 for item in listed):
+        raise ValueError("List one to five short later steps.")
+    for value in [item for key, item in data.items() if key != "later"] + listed:
         if (not isinstance(value, str) or not value.strip() or len(value) > 1600
                 or any(ord(c) < 32 for c in value)
                 or any(part in value for part in ("{{", "}}", "<!--", "```", "~~~~"))
@@ -104,7 +108,10 @@ def render(template: Path, data: dict, folder: str) -> dict[str, bytes]:
                   ROLE_JSON=json.dumps(roles, indent=2, ensure_ascii=False),
                   PREFERENCE=data.get("preference", "None stated"),
                   DECISIONS=("Source: Owner. " + data["decisions"] if "decisions" in data else "None stated"),
-                  QUESTIONS=data.get("questions", "None stated"))
+                  QUESTIONS=data.get("questions", "None stated"),
+                  LATER=("\n".join("%d. %s" % (number, item.strip())
+                                   for number, item in enumerate(data["later"], 1))
+                         if "later" in data else "None listed."))
     files = {name: src[name] for name in FIXED}
     for name, body in {**core, PROMPTS: src[PROMPTS].decode()}.items():
         text = SLOT.sub(lambda m: values[m[1]], body)
