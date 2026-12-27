@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import unicodedata
 
 
 CORE = {"AGENTS.md", "CLAUDE.md", "SOUL.md", "ROADMAP.md", "DECISIONS.md",
@@ -24,7 +25,7 @@ FENCE = re.compile(r"^### `([A-Z_]+\.md)`\n\n~~~~markdown\n(.*?)^~~~~$", re.MULT
 SLOT = re.compile(r"\{\{([A-Z_]+)}}")
 REQUIRED = {"consent", "name", "goal", "step", "check", "tool", "provider"}
 OPTIONAL = {"model", "preference", "decisions", "questions", "date", "later"}
-TEMPLATE_DIGEST = "1f4cc57685807b10963a01b5af5b592b05772e89a181979a6990c495931840c0"
+TEMPLATE_DIGEST = "022c9bd1f4163362efef8e9e780e778b915b1433ae9f59d30dea1ecb89e4bdca"
 PRIVATE = re.compile(r"(?i)(?:(?<![a-z0-9_])[a-z]:[\\/]|https?://[^/\s?#]*@|/(?:Users|home)/|~[/\\]|[\w.+-]+@[\w.-]+\.[a-z]{2,}"
                      r"|(?:password|token|api[_ -]?key|secret)\s*[:=]\s*\S+|(?:sk-|ghp_)\S{8,})")
 RESERVED = re.compile(r"^(CON|AUX|NUL|PRN|COM[1-9]|LPT[1-9])$", re.I)
@@ -59,7 +60,7 @@ def settings(data):
         raise ValueError("List one to five short later steps.")
     for value in [item for key, item in data.items() if key != "later"] + listed:
         if (not isinstance(value, str) or not value.strip() or len(value) > 1600
-                or any(ord(c) < 32 for c in value)
+                or any(unicodedata.category(c) in ("Cc", "Zl", "Zp") for c in value)
                 or any(part in value for part in ("{{", "}}", "<!--", "```", "~~~~"))
                 or PRIVATE.search(value)):
             raise ValueError("Use short, plain, non-sensitive project details.")
