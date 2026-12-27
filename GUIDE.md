@@ -14,6 +14,10 @@ You never need a command or a special word. Say things the way you would to a pe
 
 An assistant working in your folder takes one small step, proves it and stops. With its report it tells you in a sentence what it would suggest next, or that your goal is met. Nothing more is built until you say so, and saying nothing is fine. It keeps the steps still to come as a short list in the project's roadmap. It also keeps a short list of lessons, such as a check that failed the first time, so the next step, or the next assistant, does not repeat the mistake. Ask "what's next?" at any time.
 
+## A second opinion
+
+The assistant that built something is not the best judge of it. Say "get a second opinion" and it will prepare one file, tell you what is in it and wait. You take that file to a different assistant of your own, in a fresh conversation, and bring the answer back. Nothing is sent for you, and it uses only accounts you already have. The answer is advice: your assistant checks each point, records it and asks before fixing anything. You can skip this entirely.
+
 ## Picking up where you left off
 
 An assistant working in your folder keeps a short checkpoint in the project's own notes at natural stopping points: what you asked for, what is done, what was checked, what failed and what comes next. Say "where were we?" in a new session, or to a different assistant, and it should read that, compare it with the real files and give you a short recap before doing anything. It does not carry on by itself. A note saying you approved something is only a record, so it names the next step and waits for your word. A chat with no folder cannot keep a checkpoint. Ask it for a handoff note to copy.
