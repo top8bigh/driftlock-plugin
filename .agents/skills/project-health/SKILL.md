@@ -17,14 +17,20 @@ It refuses a folder that is, or sits under, a link or a network location. It rep
 failure or stop is recorded by file and line and never repeats the notes' text. Its last line
 is `DRIFTLOCK HEALTH:` and then NOTES IN ORDER,
 NEEDS ATTENTION, NOT A DRIFTLOCK PROJECT or NOT VERIFIED. Add `--snapshot` to print the
-`Files at this point` list for a checkpoint. That also only reads.
+`Files at this point` list for a checkpoint. That also only reads. On a line that labels its
+result (`Result:`, `Verdict:` or `Status:`), the labelled word is the one reported and any
+other result word on that line is not listed: read the line itself.
 
 When a project was carried to another device and there are now two folders of it, run
 `python -I -B -S health.py <older folder> --against <newer folder>`. It reads both and says
-whether they are the same, whether one continues the other, and which files differ. Its last
-line is `DRIFTLOCK COMPARE:` and then SAME, SECOND CONTINUES FIRST, FIRST CONTINUES SECOND or
-ORDER UNKNOWN. It copies, merges and deletes nothing. Which folder to work in, and what
-happens to the other, is the owner's decision.
+how the two work logs relate and which files differ. Its last line is `DRIFTLOCK COMPARE:` and
+then SAME, SECOND CONTINUES FIRST, FIRST CONTINUES SECOND, NEEDS ATTENTION or ORDER UNKNOWN.
+Only SAME and a plain CONTINUES are clean. NEEDS ATTENTION, ORDER UNKNOWN or any line starting
+ATTENTION stops the choice of folder: show the owner what differs and wait. A longer log alone
+never selects a folder. The comparison does not read holds, so run the ordinary check on each
+folder too. Its output can hold file names: add `--no-names` before showing it to anyone else.
+It copies, merges and deletes nothing. Which folder to work in, and what happens to the
+other, is the owner's decision.
 
 If Python is missing, or the person declines running Python but still wants the check, check
 the same things by reading and say that you read them. If the person declines the check
