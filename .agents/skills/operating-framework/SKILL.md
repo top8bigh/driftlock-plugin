@@ -11,3 +11,14 @@ local example, a governed repository and a production system. Report only the ap
 steps. Preserve all user stops and existing stronger rules. A request about policy authorizes
 no file changes, external review, new project, Git action or settings change. If the framework
 or owner authorization is missing, stop before a gated action and explain why.
+
+For protection that GitHub itself enforces, follow `Protection GitHub enforces` in the
+project's `AIPOS.md`. The `gate.py` in this skill's own folder prepares the one file it needs:
+`python -I -B -S gate.py <project folder>` says what is there and only reads. Add
+`--check "<command>"` to show the file and the owner's steps, which writes nothing, and
+`--write` to create it after the owner has seen it and said yes. It never replaces a file,
+sends nothing and cannot see or change GitHub's settings. Its last line is `DRIFTLOCK GATE:`
+and then PREVIEW, WRITTEN, FILE READY, FILE ALTERED, NO GATE FILE, REFUSED or NOT VERIFIED.
+Switching the rule on is the owner's own action. `--review` shows the file for the automatic
+review in the same way, and `--review --write` creates it. That file sends each pull
+request's changes to a reviewer on the owner's own account, so it needs their yes first.

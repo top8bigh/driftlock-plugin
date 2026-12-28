@@ -50,6 +50,7 @@ skills/engineering-loop/spine/ask_reviewer.py
 skills/new-verify-skill/SKILL.md
 skills/operating-framework/PROJECT_OPERATING_FRAMEWORK.md
 skills/operating-framework/SKILL.md
+skills/operating-framework/gate.py
 skills/owner-update/SKILL.md
 skills/project-health/SKILL.md
 skills/project-health/health.py
