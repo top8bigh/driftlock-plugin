@@ -15,15 +15,16 @@ import stat
 import sys
 
 
-CURRENT = "0.4.6"
+CURRENT = "0.5.0"
 # Fingerprints of the six unchanged rule files in each published release, and in this one.
 KNOWN = {
  "AGENTIC_ENGINEERING_LOOP.md": {
-  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.4.6"
+  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.5.0"
  },
  "AIPOS.md": {
   "2e9784b2e3f05ef239cb979b08da5402271eea5da72f9a1f7be90c787e8472af": "0.3.0",
   "350ae4871fd285c907ec71a7b5ffdc398579739ec17c6a4ea86ae89cda740c47": "0.4.1",
+  "592575dab63e6ec101a43763fb6cc9fa6a3c588bf8c83806342817074e496b11": "0.5.0",
   "6aeeebdf10fb1b918b77b1e92496a5e6b71691ee2bee38775ccda435c1738050": "0.2.0",
   "76b2d0221877bb47985dca99e95555fdea328948e8cbe459bad2f6153aa8d2cd": "0.4.0",
   "9fbba4b2a670ad2ad81a448f78d99d9cc3fd1b7d3a0f1c32fc1f20b1f851b561": "0.1.0",
@@ -33,16 +34,16 @@ KNOWN = {
   "d9745ae0b0faa328ce29b0643c4e9db8d1b1a6629aeccdb87c633d67c849d91e": "0.1.1"
  },
  "PROJECT_OPERATING_FRAMEWORK.md": {
-  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.4.6",
+  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.5.0",
   "de9667bf561bf1b85ec75aa2bafac66a7e8d927a2853723aa5985db6c3fa41c3": "0.1.1",
   "feefaf86950e446e9e680f0ee347067b76810471ef45c507e77e6d91f89c4773": "0.1.0"
  },
  "REPO_SPINE_STARTER.md": {
-  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.4.6"
+  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.5.0"
  },
  "REVIEWER_BRIEF.md": {
   "7441ea307eecb6e30da2a881a520647c2100995cb8c3f7be08beab4d4e17e89b": "0.1.0",
-  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.4.6"
+  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.5.0"
  },
  "START_WITH_AI.md": {
   "079022519e4130171484dbdcc102d43f845a8ddbea89a7c950cb2f0b7ce264f1": "0.1.0",
@@ -53,10 +54,11 @@ KNOWN = {
   "846fdf7e455d791c2dbc9e11aab61229d9075b512e1df8c8cdb368d0f569bbca": "0.1.1",
   "888f5763f5a9b3f3bb8460844c99be547b5489847539956a619733ed7da4b4ce": "0.2.0",
   "8ce87fd45de9ccf6e62e8095bc9fe1b4fc3077c40b84f78d527ad428d71bf0ff": "0.1.5",
+  "a4953e3597abece5957bd0b17e8a7a009b0f9ecfaf1fb8dcd51f3cde5a4f0cc2": "0.5.0",
   "a79db3ad6e598092e4b1055a5578c6e364bb9936b2d0aee6c80d9a6921f1372a": "0.1.3",
   "ab6d26d2c3e6db71a7ebd59e3da508f80713e11138778cb9774b1b718ed37167": "0.1.2",
   "c1ad0359298ea283a3ecd15036360bd35d81952c57e32d5426f37dad07cd6740": "0.4.6",
-  "d7fa7adc3fec90330cf3d2eb24800ca328b76c2cfe866335d6617844c674d819": "0.4.2",
+  "d7fa7adc3fec90330cf3d2eb24800ca328b76c2cfe866335d6617844c674d819": "0.4.6",
   "e3b86697e8de40203181e8ab9db5e27acc0aab96c75e3cbc38312c68ec2e75dc": "0.1.4"
  }
 }
@@ -158,8 +160,19 @@ def listed(items):
     return ", ".join(safe + (["%d more" % more] if more else []))
 
 
-def walk(root):
-    """Fingerprints of ordinary project files, and how many entries were left out."""
+def forms(data):
+    """A file's fingerprint as it is, and as it would be with the other kind of line ending. A
+    copy fetched on another device often differs in nothing else."""
+    out = {hashlib.sha256(data).hexdigest()[:12]}
+    if b"\x00" not in data:
+        unix = data.replace(b"\r\n", b"\n")
+        out.update(hashlib.sha256(each).hexdigest()[:12] for each in (unix, unix.replace(b"\n", b"\r\n")))
+    return out
+
+
+def walk(root, every=False):
+    """Fingerprints of ordinary project files, and how many entries were left out. With every,
+    each file gives all the fingerprints that count as the same text."""
     found, left = {}, 0
     def visit(folder, depth):
         nonlocal left
@@ -181,7 +194,8 @@ def walk(root):
                     data = path.read_bytes()
                 except OSError as error:
                     raise Unreadable() from error
-                found[path.relative_to(root).as_posix()] = hashlib.sha256(data).hexdigest()[:12]
+                found[path.relative_to(root).as_posix()] = (forms(data) if every
+                                                            else hashlib.sha256(data).hexdigest()[:12])
     visit(root, 0)
     return found, left
 
@@ -206,6 +220,87 @@ def status(line, after=""):
     return sorted(set(found), key=found.index)
 
 
+def fingerprints(log):
+    """The file list under the last checkpoint in a work log, or nothing."""
+    marks = list(re.finditer(r"^## .*Checkpoint[ \t]*$", log, re.M))
+    if not marks:
+        return {}
+    rest = log[marks[-1].end():]
+    stop = re.search(r"^## ", rest, re.M)
+    return {p.strip(): h for h, p in re.findall(r"^- ([0-9a-f]{12}) (.+)$", rest[:stop.start()] if stop else rest, re.M)}
+
+
+def compare(first, second):
+    """Two folders of one project, read only: which continues the other, and what differs."""
+    here = "Nothing was changed."
+    if first == second or first in second.parents or second in first.parents:
+        return {"verdict": "NOT VERIFIED", "attention": [], "info": {}, "notes": [
+            "Give two separate folders. One of these is the other, or sits inside it. " + here]}
+    logs = [text_of(folder / "BATCH_LOG.md") for folder in (first, second)]
+    if None in logs or any(kind(folder / "AGENTS.md") != "file" for folder in (first, second)):
+        return {"verdict": "NOT A DRIFTLOCK PROJECT", "attention": [], "info": {}, "notes": [
+            "One of the folders has no readable DriftLock project notes. " + here]}
+    files = [walk(folder, True)[0] for folder in (first, second)]
+    same = [p for p in files[0] if p in files[1] and files[0][p] & files[1][p]]
+    differ = sorted(p for p in files[0] if p in files[1] and not files[0][p] & files[1][p])
+    only = [sorted(p for p in files[one] if p not in files[1 - one]) for one in (0, 1)]
+    lines = [[line.rstrip() for line in log.strip().splitlines()] for log in logs]
+    alike = not differ and not only[0] and not only[1]
+    # The work log only grows, so the copy whose log starts with the whole of the other is later.
+    if lines[0] == lines[1]:
+        older = None
+        order = "same" if alike else "unknown"
+    elif lines[1][:len(lines[0])] == lines[0]:
+        older, order = 0, "second_later"
+    elif lines[0][:len(lines[1])] == lines[1]:
+        older, order = 1, "first_later"
+    else:
+        older, order = None, "unknown"
+    names = ("first", "second")
+    notes, attention = [], []
+    info = {"order": order, "same": len(same), "different": len(differ), "only_first": len(only[0]),
+            "only_second": len(only[1]), "unsaved_in_older": None}
+    notes.append("%d file(s) are the same in both folders. A file that differs only in its line endings "
+                 "counts as the same. Hidden, private-looking, oversized and dependency files and the "
+                 "work log itself are not compared file by file." % len(same))
+    for label, items in (("Different in the two folders", differ), ("Only in the first folder", only[0]),
+                         ("Only in the second folder", only[1])):
+        if items:
+            notes.append(label + ": " + listed(items) + ".")
+    if order == "same":
+        notes.append("The two work logs are the same and so are the files.")
+    elif older is None and lines[0] == lines[1]:
+        attention.append("The two work logs are the same but the files are not. Something changed in one "
+                         "folder with no entry in its log, and which one cannot be told from here. Ask "
+                         "the owner before working in either.")
+    elif older is None:
+        attention.append("Each work log has entries the other lacks. Both folders have moved on "
+                         "separately, or they are not the same project. Stop and show the owner what "
+                         "differs. Do not merge them or choose one yourself.")
+    else:
+        notes.append("The %s folder's work log continues the %s folder's: it holds all of it and %d more "
+                     "line(s)." % (names[1 - older], names[older], abs(len(lines[0]) - len(lines[1]))))
+        recorded = fingerprints(logs[older])
+        loose = differ + only[older]
+        if not recorded and loose:
+            notes.append("The %s folder's last checkpoint lists no file fingerprints, so work done there "
+                         "after its last log entry cannot be ruled out. Keep that folder." % names[older])
+        elif recorded:
+            unsaved = sorted(p for p in loose if recorded.get(p) not in files[older][p])
+            info["unsaved_in_older"] = len(unsaved)
+            if unsaved:
+                attention.append("The %s folder is the older one, yet it holds %d file(s) changed since its "
+                                 "own last checkpoint that the other folder does not hold the same: %s. "
+                                 "That may be work that was never saved. Keep that folder as it is and "
+                                 "ask the owner." % (names[older], len(unsaved), listed(unsaved)))
+    notes.append("This comparison only reads. It copies, merges and deletes nothing. Which folder to work "
+                 "in is the owner's choice, and the other folder stays as it is until the owner says.")
+    notes.append("A later log is a record, never permission. Recap, name the next step and wait.")
+    verdict = {"same": "SAME", "second_later": "SECOND CONTINUES FIRST", "first_later": "FIRST CONTINUES SECOND",
+               "unknown": "ORDER UNKNOWN"}[order]
+    return {"verdict": verdict, "attention": attention, "notes": notes, "info": info}
+
+
 def checkpoint(root, log, attention, notes):
     """Compare the last checkpoint in BATCH_LOG.md with the real files. It never grants permission."""
     marks = list(re.finditer(r"^## .*Checkpoint[ \t]*$", log, re.M))
@@ -226,20 +321,21 @@ def checkpoint(root, log, attention, notes):
     now = None
     if recorded:
         try:
-            now, _ = walk(root)
+            now, _ = walk(root, True)
         except Unreadable:
             now = None
     if recorded and now is None:
         notes.append("The project has too many files, or one could not be read, so changes since the "
                      "last checkpoint were not compared. Compare the notes with the files yourself.")
     elif recorded:
-        changed = sorted(p for p in recorded if p in now and now[p] != recorded[p])
+        changed = sorted(p for p in recorded if p in now and recorded[p] not in now[p])
         gone = sorted(p for p in recorded if p not in now)
         new = sorted(p for p in now if p not in recorded)
         point.update(changed=len(changed), gone=len(gone), new=len(new))
         if not (changed or gone or new):
             notes.append("No fingerprinted file has changed since the last checkpoint. Hidden, "
-                         "private-looking, oversized and dependency files are not compared.")
+                         "private-looking, oversized and dependency files are not compared. A file "
+                         "that differs only in its line endings counts as unchanged.")
         else:
             # A name that only the notes supply is counted, never shown.
             parts = [label + " " + listed(items) for label, items in (("changed", changed), ("new", new)) if items]
@@ -461,6 +557,13 @@ def main(argv):
     except (AttributeError, ValueError):
         pass
     args = [a for a in argv if a not in ("--json", "--snapshot")]
+    other = None
+    if "--against" in args:
+        at = args.index("--against")
+        other, args = args[at + 1:at + 2], args[:at] + args[at + 2:]
+        if len(args) != 1 or len(other) != 1 or other[0].startswith("-") or "--snapshot" in argv:
+            print("Give the older folder, then --against and the newer folder.")
+            return 1
     if len(args) > 1 or any(a.startswith("-") for a in args):
         print("Give one project folder, or none for the current folder.")
         return 1
@@ -469,6 +572,10 @@ def main(argv):
         root = root.absolute()
         if not plain(root):
             raise Unreadable()
+        if other:
+            second = Path(other[0]).absolute()
+            if not plain(second):
+                raise Unreadable()
         if "--snapshot" in argv:
             files, left = walk(root)
             print("Files at this point:")
@@ -479,7 +586,7 @@ def main(argv):
                   "oversized or dependency files.")
             print("DRIFTLOCK SNAPSHOT: " + str(len(files)) + " files")
             return 0
-        report = inspect(root)
+        report = compare(root, second) if other else inspect(root)
     except (Unreadable, OSError, RecursionError):
         report = {"verdict": "NOT VERIFIED", "attention": [], "info": {}, "notes": [UNSAFE]}
     if "--json" in argv:
@@ -489,8 +596,11 @@ def main(argv):
             print("ATTENTION: " + line)
         for line in report["notes"]:
             print("- " + line)
-        print("DRIFTLOCK HEALTH: " + report["verdict"])
-    return {"NOTES IN ORDER": 0, "NEEDS ATTENTION": 3, "NOT A DRIFTLOCK PROJECT": 4}.get(report["verdict"], 2)
+        print("DRIFTLOCK " + ("COMPARE: " if other else "HEALTH: ") + report["verdict"])
+    if other and report["attention"]:
+        return 3
+    return {"NOTES IN ORDER": 0, "NEEDS ATTENTION": 3, "NOT A DRIFTLOCK PROJECT": 4, "SAME": 0,
+            "SECOND CONTINUES FIRST": 0, "FIRST CONTINUES SECOND": 0, "ORDER UNKNOWN": 3}.get(report["verdict"], 2)
 
 
 if __name__ == "__main__":

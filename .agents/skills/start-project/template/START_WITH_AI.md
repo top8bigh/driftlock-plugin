@@ -32,7 +32,7 @@ This applies only after the person said yes to the offer in step 9, or asked for
 - **What a yes never covers.** Another repository, deletion, rewriting saved history, account settings or anything in the project's own workflow.
 - **Prove the save.** Read back the exact saved revision and compare the content of every listed file, not names or counts. Compare what the save changed with the reviewed list as well: a file added, changed or removed that was not on the list fails it. Files already online that are not on the reviewed list stay untouched; a listed file may be updated. Say "saved online" only when all match. Otherwise say NOT VERIFIED and name the file that differs or is missing.
 - **Stopping is one sentence.** "Stop saving" ends it at once, including any reminders. A plain no to a backup offer or a reminder does the same. Record it and offer nothing in its place. Removing the online copy is the person's own action on GitHub. Explain how if asked.
-- **Picking it up elsewhere.** A private GitHub repository can be read only by an assistant the person has given access. One that cannot read it needs the handoff note.
+- **Picking it up elsewhere.** Follow `Carrying on somewhere else` in `AIPOS.md`. A private GitHub repository can be read only by an assistant the person has given access. Where none can read it, the person downloads it themselves or carries the handoff note.
 
 ## Every step after the first
 
