@@ -15,11 +15,11 @@ import stat
 import sys
 
 
-CURRENT = "0.4.5"
+CURRENT = "0.4.6"
 # Fingerprints of the six unchanged rule files in each published release, and in this one.
 KNOWN = {
  "AGENTIC_ENGINEERING_LOOP.md": {
-  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.4.5"
+  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.4.6"
  },
  "AIPOS.md": {
   "2e9784b2e3f05ef239cb979b08da5402271eea5da72f9a1f7be90c787e8472af": "0.3.0",
@@ -29,20 +29,20 @@ KNOWN = {
   "9fbba4b2a670ad2ad81a448f78d99d9cc3fd1b7d3a0f1c32fc1f20b1f851b561": "0.1.0",
   "b687befa6781781f4e0e5b39629f8fa833eab308623fd30be32e61fe81ab5a38": "0.3.1",
   "be3c4850a4a99b410e4b7e0c6ea1ae4fb4dddd4d8a369650da08e5c5dfbce49e": "0.1.6",
-  "c9e404b44212ebb81f68d4f84c9581ed19ae3fb21a074a2369f57b2381a0d282": "0.4.5",
+  "c9e404b44212ebb81f68d4f84c9581ed19ae3fb21a074a2369f57b2381a0d282": "0.4.6",
   "d9745ae0b0faa328ce29b0643c4e9db8d1b1a6629aeccdb87c633d67c849d91e": "0.1.1"
  },
  "PROJECT_OPERATING_FRAMEWORK.md": {
-  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.4.5",
+  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.4.6",
   "de9667bf561bf1b85ec75aa2bafac66a7e8d927a2853723aa5985db6c3fa41c3": "0.1.1",
   "feefaf86950e446e9e680f0ee347067b76810471ef45c507e77e6d91f89c4773": "0.1.0"
  },
  "REPO_SPINE_STARTER.md": {
-  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.4.5"
+  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.4.6"
  },
  "REVIEWER_BRIEF.md": {
   "7441ea307eecb6e30da2a881a520647c2100995cb8c3f7be08beab4d4e17e89b": "0.1.0",
-  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.4.5"
+  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.4.6"
  },
  "START_WITH_AI.md": {
   "079022519e4130171484dbdcc102d43f845a8ddbea89a7c950cb2f0b7ce264f1": "0.1.0",
@@ -55,7 +55,7 @@ KNOWN = {
   "8ce87fd45de9ccf6e62e8095bc9fe1b4fc3077c40b84f78d527ad428d71bf0ff": "0.1.5",
   "a79db3ad6e598092e4b1055a5578c6e364bb9936b2d0aee6c80d9a6921f1372a": "0.1.3",
   "ab6d26d2c3e6db71a7ebd59e3da508f80713e11138778cb9774b1b718ed37167": "0.1.2",
-  "c1ad0359298ea283a3ecd15036360bd35d81952c57e32d5426f37dad07cd6740": "0.4.5",
+  "c1ad0359298ea283a3ecd15036360bd35d81952c57e32d5426f37dad07cd6740": "0.4.6",
   "d7fa7adc3fec90330cf3d2eb24800ca328b76c2cfe866335d6617844c674d819": "0.4.2",
   "e3b86697e8de40203181e8ab9db5e27acc0aab96c75e3cbc38312c68ec2e75dc": "0.1.4"
  }
@@ -65,32 +65,25 @@ CORE = ("AGENTS.md", "CLAUDE.md", "SOUL.md", "ROADMAP.md", "DECISIONS.md",
 FIXED = ("AIPOS.md", "PROJECT_OPERATING_FRAMEWORK.md", "AGENTIC_ENGINEERING_LOOP.md",
          "REVIEWER_BRIEF.md", "REPO_SPINE_STARTER.md", "START_WITH_AI.md")
 LIMIT = 2_000_000
-WORDS = r"(?:FAILED|FAIL|NOT[ \t\u00a0]+VERIFIED|HOLD|BLOCKED)"
+# Any space within a line: the ordinary ones, a tab, and the non-breaking, thin and wide ones.
+SPACE = "[ \\t\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]"
+WORDS = "(?:FAILED|FAIL|NOT" + SPACE + "+VERIFIED|HOLD|BLOCKED)"
 # A status word stands alone when no plain letter, digit or underscore touches it.
 RIGHT = r"(?![A-Za-z0-9_])"
-SIGNAL = re.compile(r"(?<![A-Za-z0-9_])" + WORDS + RIGHT)
-# Emphasis and code marks become a space, so they can never join a status to the next word. An
-# underscore counts as a mark only at the edge of a word, never between two letters of a name.
-MARKS = re.compile(r"[*`~]+|(?<![A-Za-z0-9])_+|_+(?![A-Za-z0-9])")
-# A lesson is a bullet or a dated line.
-LESSON = re.compile(r"^[ \t]*(?:[-*][ \t]+\S|\d{4}-\d\d-\d\d\b)")
-DATED = r"(?:\d{4}-\d\d-\d\d[ \t]*[:,\-\u2013\u2014]?[ \t]*)?"
-# A recorded status: the word leads the entry, or follows a result label. After a label the word
-# counts in any letter case, and NOT may end one line with VERIFIED starting the next.
-LEADING = re.compile(r"^[ \t]*" + DATED + "(" + WORDS + ")" + RIGHT)
-LABEL = r"(?i)(?<![A-Za-z])(?:result|verdict|status)[ \t]*[:\uff1a][ \t]*"
-LABELLED = re.compile(LABEL + r"(failed|fail|not[ \t\u00a0]+verified|hold|blocked)" + RIGHT)
-SPLIT = re.compile(LABEL + r"not[ \t]*$")
-VERIFIED = re.compile(r"(?i)^[ \t]*verified" + RIGHT)
-# The only lessons read as advice. The whole entry must be one of these two short sentences:
-# "Explain FAIL to beginners." or "Use HOLD as an example." Everything else is a record.
-SOME = WORDS + RIGHT + "(?: (?i:or|and) " + WORDS + RIGHT + ")*"
-TEACH = re.compile(r"^(?:(?i:from now on|next time|in future|always|please),? )*(?:"
-                   r"(?i:explain|describe) " + SOME + r" (?:(?i:to (?:beginners|a beginner|newcomers|new people|someone new))"
-                   r"|(?i:before|when|whenever|if)(?P<rest>(?: [A-Za-z']+){1,5}))"
-                   r"|(?i:use) " + SOME + r" (?i:as an example|as examples))[.!]?$")
-OUTSTANDING = re.compile(r"(?i)\b(?:still|until|yet|currently|not|never|pending|because|since|now|today|tonight"
-                         r"|again|remains?|lifted|revoked|prohibited|force)\b")
+LEFT = r"(?<![A-Za-z0-9_])"
+SIGNAL = re.compile(LEFT + WORDS + RIGHT)
+# Emphasis and code marks become a space, so they can never join a status to the next word.
+# Underscores count as a mark only when the whole run sits at the edge of a word, never inside a name.
+MARKS = re.compile(r"[*`~]+|(?<![A-Za-z0-9_])_+|_+(?![A-Za-z0-9_])")
+# After a result label the word counts in any letter case. Without one, only capitals count. NOT
+# may end one line with VERIFIED starting the next. No wording ever sets a result word aside: the
+# tool points at the line and whoever reads it decides what it means.
+LABEL = r"(?i)(?<![A-Za-z])(?:result|verdict|status)" + SPACE + "*[:\uff1a]" + SPACE + "*"
+LABELLED = re.compile(LABEL + "(failed|fail|not" + SPACE + "+verified|hold|blocked)" + RIGHT)
+SPLIT = re.compile(LABEL + "not" + SPACE + "*$")
+VERIFIED = re.compile("(?i)^" + SPACE + "*verified" + RIGHT)
+CUT = re.compile(LEFT + "NOT" + SPACE + "*$")
+NEXT = re.compile("^" + SPACE + "*VERIFIED" + RIGHT)
 LABELS = ("Goal", "Owner decisions", "Completed earlier", "Latest step", "In progress", "What changed",
           "Checks and results", "Evidence", "Failed or unresolved", "Holds and refusals",
           "Not verified", "Next step", "Next step approved")
@@ -198,29 +191,19 @@ def unmarked(line):
     return MARKS.sub(" ", line)
 
 
-def status(line, lesson, tail=(), after=""):
-    """The status words a line records, or none with True when a lesson only teaches a word."""
+def status(line, after=""):
+    """The result words on a line, each once, in order. A labelled word is the one reported."""
     text = unmarked(re.sub(r"^[ \t]*[-*][ \t]+", "", line))
-    labelled = [" ".join(word.upper().split()) for word in LABELLED.findall(text)]
-    if SPLIT.search(text) and VERIFIED.match(unmarked(after)):
-        labelled.append("NOT VERIFIED")
-    if labelled:
-        return sorted(set(labelled), key=labelled.index), False
-    # Both readings are tried, so setting marks aside can add a status and never remove one.
-    found = SIGNAL.findall(text) or SIGNAL.findall(line)
+    follows = unmarked(after)
+    found = [" ".join(word.upper().split()) for word in LABELLED.findall(text)]
+    if SPLIT.search(text) and VERIFIED.match(follows):
+        found.append("NOT VERIFIED")
     if not found:
-        return [], False
-    leading = LEADING.match(text)
-    if leading:
-        return [" ".join(leading.group(1).split())], False
-    if lesson and LESSON.match(line):
-        # The whole entry is read, with the lines that continue it. Unsure means a record: a hold
-        # that goes unnoticed costs more than a warning that is checked.
-        entry = " ".join((re.sub(r"^[ \t]*" + DATED, "", text) + " " + " ".join(unmarked(more) for more in tail)).split())
-        taught = TEACH.match(entry)
-        if taught and not OUTSTANDING.search(taught.group("rest") or ""):
-            return [], True
-    return [" ".join(found[0].split())], False
+        # Both readings are tried, so setting marks aside can add a word and never remove one.
+        found = [" ".join(word.split()) for word in SIGNAL.findall(text) or SIGNAL.findall(line)]
+        if CUT.search(text) and NEXT.match(follows):
+            found.append("NOT VERIFIED")
+    return sorted(set(found), key=found.index)
 
 
 def checkpoint(root, log, attention, notes):
@@ -398,39 +381,31 @@ def inspect(root):
                          + ". Ask the owner which is the real project before working.")
     notes.append("This project is already set up. Do not run setup here again: it would create a duplicate.")
 
-    # Failures and stops. Only the word and its line number are reported, never the text.
+    # Result words. Only the word and its line number are reported, never the text. The last three
+    # lines that carry one are listed with every word on them, and earlier lines are counted.
     signals = {}
-    mentions = 0
+    earlier = {}
     for name in ("BATCH_LOG.md", "REVIEW_NOTES.md", "DECISIONS.md", "OPEN_QUESTIONS.md"):
         hits = []
-        lesson = False
         lines = (text_of(root / name) or "").splitlines()
         for index, line in enumerate(lines):
-            if line.startswith("## "):
-                lesson = name == "REVIEW_NOTES.md" and line.rstrip() == "## Lessons"
-            tail = []
-            if lesson and LESSON.match(line):
-                for more in lines[index + 1:]:
-                    if not more.strip() or more.startswith("#") or LESSON.match(more):
-                        break
-                    tail.append(more)
-            words, advice = status(line, lesson, tail, lines[index + 1] if index + 1 < len(lines) else "")
-            if advice:
-                mentions += 1
-            hits.extend([index + 1, word] for word in words)
+            words = status(line, lines[index + 1] if index + 1 < len(lines) else "")
+            if words:
+                hits.append((index + 1, words))
         if hits:
-            signals[name] = hits[-3:]
+            signals[name] = [[number, word] for number, words in hits[-3:] for word in words]
+            earlier[name] = max(0, len(hits) - 3)
     info["signals"] = signals
-    info["lesson_mentions"] = mentions
-    if mentions:
-        notes.append("%d lesson(s) in REVIEW_NOTES.md only say to explain a result word or to use it as "
-                     "an example. Those are counted as advice and raise no alarm. Any other use of such "
-                     "a word is reported as a record. Read the lessons before the next step." % mentions)
+    info["signals_earlier"] = earlier
+    # Kept for anything that reads the older output. No line is set aside as advice any more.
+    info["lesson_mentions"] = 0
     for name, hits in signals.items():
-        attention.append("Recorded in " + name + ": "
-                         + ", ".join("%s on line %d" % (word, number) for number, word in hits)
-                         + ". Read those lines in the file before continuing. They may be old and "
-                         "resolved. Their text is not repeated here.")
+        attention.append("Result words in " + name + ": "
+                         + ", ".join("%s on line %d" % (word, number) for number, word in hits) + ". "
+                         + ("%d earlier line(s) in that file carry result words too and are not listed. "
+                            % earlier[name] if earlier[name] else "")
+                         + "They may describe an outstanding problem, an earlier result or an example. "
+                         "Read those lines in the file before continuing. Their text is not repeated here.")
     log = text_of(root / "BATCH_LOG.md") or ""
     heads = re.findall(r"^## (.+)$", log, re.M)
     info["entries"] = len(heads)
