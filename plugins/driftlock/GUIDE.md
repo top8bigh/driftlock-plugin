@@ -16,7 +16,7 @@ An assistant working in your folder takes one small step, proves it and stops. W
 
 ## A second opinion
 
-Say "get a second opinion". Your assistant will tell you what it wants to include and wait for you to agree. It will then prepare one file for you to open and check. Leave out anything you want to keep private.
+Say "get a second opinion". Your assistant will tell you what it wants to include and wait for you to agree. It will then prepare one file for you to open and check. Leave out anything you want to keep private. If you find something you do not want to share, stop and ask your assistant to prepare a new copy without it.
 
 If you choose to continue, take the file to another assistant of your own in a fresh conversation and bring the answer back. Nothing is sent for you. Your usual account limits and charges apply.
 
