@@ -15,11 +15,11 @@ import stat
 import sys
 
 
-CURRENT = "0.4.2"
+CURRENT = "0.4.3"
 # Fingerprints of the six unchanged rule files in each published release, and in this one.
 KNOWN = {
  "AGENTIC_ENGINEERING_LOOP.md": {
-  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.4.2"
+  "7ab56f113ad8638442e968b83380e39d750396498224bf308abfe70a3168e1f6": "0.4.3"
  },
  "AIPOS.md": {
   "2e9784b2e3f05ef239cb979b08da5402271eea5da72f9a1f7be90c787e8472af": "0.3.0",
@@ -29,20 +29,20 @@ KNOWN = {
   "9fbba4b2a670ad2ad81a448f78d99d9cc3fd1b7d3a0f1c32fc1f20b1f851b561": "0.1.0",
   "b687befa6781781f4e0e5b39629f8fa833eab308623fd30be32e61fe81ab5a38": "0.3.1",
   "be3c4850a4a99b410e4b7e0c6ea1ae4fb4dddd4d8a369650da08e5c5dfbce49e": "0.1.6",
-  "c9e404b44212ebb81f68d4f84c9581ed19ae3fb21a074a2369f57b2381a0d282": "0.4.2",
+  "c9e404b44212ebb81f68d4f84c9581ed19ae3fb21a074a2369f57b2381a0d282": "0.4.3",
   "d9745ae0b0faa328ce29b0643c4e9db8d1b1a6629aeccdb87c633d67c849d91e": "0.1.1"
  },
  "PROJECT_OPERATING_FRAMEWORK.md": {
-  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.4.2",
+  "839e2dee8e55319246169f5b4262b895a80f6b64dfe15249f7757ee86f2b0a72": "0.4.3",
   "de9667bf561bf1b85ec75aa2bafac66a7e8d927a2853723aa5985db6c3fa41c3": "0.1.1",
   "feefaf86950e446e9e680f0ee347067b76810471ef45c507e77e6d91f89c4773": "0.1.0"
  },
  "REPO_SPINE_STARTER.md": {
-  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.4.2"
+  "30dad5055c21821ae8dc6e83647c001654b3f7559fcd1987409b6da03b9876b4": "0.4.3"
  },
  "REVIEWER_BRIEF.md": {
   "7441ea307eecb6e30da2a881a520647c2100995cb8c3f7be08beab4d4e17e89b": "0.1.0",
-  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.4.2"
+  "7678dae9dfea499008bbc7a2f0b1f460fe2d77423ca488f1daa035a04409f05f": "0.4.3"
  },
  "START_WITH_AI.md": {
   "079022519e4130171484dbdcc102d43f845a8ddbea89a7c950cb2f0b7ce264f1": "0.1.0",
@@ -55,8 +55,8 @@ KNOWN = {
   "8ce87fd45de9ccf6e62e8095bc9fe1b4fc3077c40b84f78d527ad428d71bf0ff": "0.1.5",
   "a79db3ad6e598092e4b1055a5578c6e364bb9936b2d0aee6c80d9a6921f1372a": "0.1.3",
   "ab6d26d2c3e6db71a7ebd59e3da508f80713e11138778cb9774b1b718ed37167": "0.1.2",
-  "c1ad0359298ea283a3ecd15036360bd35d81952c57e32d5426f37dad07cd6740": "0.4.2",
-  "d7fa7adc3fec90330cf3d2eb24800ca328b76c2cfe866335d6617844c674d819": "0.4.1",
+  "c1ad0359298ea283a3ecd15036360bd35d81952c57e32d5426f37dad07cd6740": "0.4.3",
+  "d7fa7adc3fec90330cf3d2eb24800ca328b76c2cfe866335d6617844c674d819": "0.4.2",
   "e3b86697e8de40203181e8ab9db5e27acc0aab96c75e3cbc38312c68ec2e75dc": "0.1.4"
  }
 }
@@ -66,6 +66,10 @@ FIXED = ("AIPOS.md", "PROJECT_OPERATING_FRAMEWORK.md", "AGENTIC_ENGINEERING_LOOP
          "REVIEWER_BRIEF.md", "REPO_SPINE_STARTER.md", "START_WITH_AI.md")
 LIMIT = 2_000_000
 SIGNAL = re.compile(r"\b(?:FAIL|FAILED|NOT VERIFIED|HOLD|BLOCKED)\b")
+# A lesson is a bullet or a dated line. One that records a result leads with the word or labels it.
+LESSON = re.compile(r"^[ \t]*(?:[-*][ \t]+\S|\d{4}-\d\d-\d\d\b)")
+RECORDED = re.compile(r"^[ \t]*(?:[-*][ \t]+)?(?:\d{4}-\d\d-\d\d[ \t]*[:,-]?[ \t]*)?(?:FAIL|FAILED|NOT VERIFIED|HOLD|BLOCKED)\b"
+                      r"|\b(?:Result|Verdict|Status)[ \t]*:[ \t]*(?:FAIL|FAILED|NOT VERIFIED|HOLD|BLOCKED)\b")
 LABELS = ("Goal", "Owner decisions", "Completed earlier", "Latest step", "In progress", "What changed",
           "Checks and results", "Evidence", "Failed or unresolved", "Holds and refusals",
           "Not verified", "Next step", "Next step approved")
@@ -345,17 +349,31 @@ def inspect(root):
 
     # Failures and stops. Only the word and its line number are reported, never the text.
     signals = {}
+    mentions = 0
     for name in ("BATCH_LOG.md", "REVIEW_NOTES.md", "DECISIONS.md", "OPEN_QUESTIONS.md"):
         hits = []
+        lesson = False
         for number, line in enumerate((text_of(root / name) or "").splitlines(), 1):
+            if line.startswith("## "):
+                lesson = name == "REVIEW_NOTES.md" and line.rstrip() == "## Lessons"
             word = SIGNAL.search(line)
             # The starter's own explanation of the three verdicts is not a recorded failure.
             if word and "for completed work, record" not in line.lower() \
                     and "keep previously failed checks visible" not in line.lower():
-                hits.append([number, word.group(0)])
+                # A lesson that uses the word inside a sentence says what to do from now on. One
+                # that leads with the word, or labels it as a result, is a record like any other.
+                if lesson and LESSON.match(line) and not RECORDED.search(line):
+                    mentions += 1
+                else:
+                    hits.append([number, word.group(0)])
         if hits:
             signals[name] = hits[-3:]
     info["signals"] = signals
+    info["lesson_mentions"] = mentions
+    if mentions:
+        notes.append("%d lesson(s) in REVIEW_NOTES.md use a result word such as FAIL or NOT VERIFIED "
+                     "inside a sentence. That reads as advice, not a recorded result, so it raises no "
+                     "alarm. Read them: a real result belongs in BATCH_LOG.md." % mentions)
     for name, hits in signals.items():
         attention.append("Recorded in " + name + ": "
                          + ", ".join("%s on line %d" % (word, number) for number, word in hits)
