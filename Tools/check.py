@@ -59,7 +59,7 @@ def verify(root):
     # So PASS means the copy agrees with its own list, not that it is the official release.
     anchored = ("\n".join(sorted(released)) + "\n").encode()
     if (not {"SOURCE.txt", "Tools/check.py"} <= names or
-            hashlib.sha256(anchored).hexdigest() != "5d9a50bcc3aed22583b4aee71b775526f541b8dd16ded6eacfadaa567e4b50fa"):
+            hashlib.sha256(anchored).hexdigest() != "d69b49341dad4c43759a8dae959c71b2a346fefce4acfcea5a9864ca362e7b60"):
         raise Damaged()
     # Work only in a fresh copy. Never descend into unlisted directories or linked objects.
     # Directory names must match exactly. Two spellings of one name are refused.
