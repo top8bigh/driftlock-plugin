@@ -122,15 +122,21 @@ SHAPES = ((r"github_pat_[a-z0-9_-]{8}", True, False), (r"xox[baprs]-[a-z0-9_-]{8
 
 def loose(shape):
     # The same shape with spaces or line breaks allowed after each of its characters. Anything this
-    # small reader does not know is refused, so a new shape cannot be misread without notice.
-    parts = re.findall(r"(\[[^\]]+\]|[A-Za-z0-9_-])(\{[0-9]+(?:,[0-9]+)?\})?", shape)
-    if "".join(atom + count for atom, count in parts) != shape:
-        raise ValueError("a shape this filter cannot read")
+    # small reader does not know is refused, and so is a shape that is empty, cannot be compiled or
+    # could match nothing at all, so a new shape cannot be misread without notice.
+    parts = re.findall(r"(\[[A-Za-z0-9_-]+\]|[A-Za-z0-9_-])(\{[0-9]+(?:,[0-9]+)?\})?", shape)
     made = []
     for atom, count in parts:
         atom = atom if atom.startswith("[") else re.escape(atom)
         made.append("(?:%s\\s*)%s" % (atom, count) if count else atom + "\\s*")
-    return "".join(made)
+    made = "".join(made)
+    try:
+        sound = "".join(atom + count for atom, count in parts) == shape and re.compile(made).match("") is None
+    except re.error:
+        sound = False
+    if not sound:
+        raise ValueError("a shape this filter cannot read")
+    return made
 
 
 SHAPED = re.compile("|".join(("(?<![A-Za-z0-9])" if edge else "") + ("(?i:%s)" if both else "%s") % loose(shape)
@@ -141,7 +147,9 @@ NAMED = re.compile(r"(?i)(?:passw(?:or)?d|pwd|passphrase|secret|token|credential
                    r"|private[ _-]?key)[a-z0-9_-]{0,64}[\"']?[ \t]*[:=][ \t]*[\"']?[^\s\"']"
                    r"|\bbearer\s+[a-z0-9._~+/=-]{8}")
 # A long unbroken run of letters, digits, plus, equals, hyphen and underscore, which may be an encoded
-# value. A run that is broken up is not seen.
+# value. A run that is broken up is not seen. A run counts only when it holds a small letter, a
+# capital and a digit together, so length alone withholds nothing. This rule is an extra, not a second
+# net under the shapes.
 LONG = re.compile(r"[A-Za-z0-9+_=-]{32,}")
 # The kinds of character that take no room of their own: controls, format characters, private and
 # unassigned ones, and marks that sit on another character.
@@ -216,16 +224,25 @@ def model(prompt, keys):
         return None
 
 
-def unsafe(text, keys):
-    # A precaution with limited reach. It knows a few shapes and cannot recognise every secret.
-    text = bare(text)
+def cause(text, keys):
+    # Which rule sees something in one reading of the text. The word is for tests and is never shown.
     joined = re.sub(r"\s+", "", text)
     if any(key in text or key in joined for key in keys.values()):
-        return True
-    if SHAPED.search(text) or NAMED.search(text):
-        return True
-    return any(re.search("[a-z]", run) and re.search("[A-Z]", run) and re.search("[0-9]", run)
-               for run in LONG.findall(text))
+        return "credential"
+    if SHAPED.search(text):
+        return "shape"
+    if NAMED.search(text):
+        return "name"
+    if any(re.search("[a-z]", run) and re.search("[A-Z]", run) and re.search("[0-9]", run)
+           for run in LONG.findall(text)):
+        return "run"
+    return ""
+
+
+def unsafe(text, keys):
+    # A precaution with limited reach. It knows a few shapes and cannot recognise every secret. The text
+    # is read twice, as it arrived and as the reading copy, and either reading is enough to withhold it.
+    return bool(cause(text, keys) or cause(bare(text), keys))
 
 
 def plain(text):
@@ -493,9 +510,12 @@ REVIEW_STEPS = (
     "No review is asked for without that line, after its date or past its limit. Delete it to stop "
     "new reviews from starting. One that is already running may still finish.",
     "If this file takes the place of a review file from an earlier DriftLock, the file and that line "
-    "belong together. A file written before 0.6.3 does not understand the line's last two words, and "
-    "this file refuses a line without them. Review both before replacing either: delete the variable "
-    "first, replace the file yourself, then store the new line.",
+    "belong together. A file written by 0.6.1 or 0.6.2 does not understand the line's last two words, "
+    "and this file refuses a line without them. Review both before replacing either: delete the variable "
+    "first, replace the file yourself, then store the new line. A file written by 0.6.0 is different: it "
+    "does not read the variable at all, so deleting the variable does not stop it. Pause that one by "
+    "deleting every reviewer secret stored for it, or by disabling that workflow on GitHub, and see that "
+    "no run of it is still going before you replace it.",
     "4. Read the file. Put it on the repository's default branch. Nothing checks this first change.",
     "5. A verdict is advice until step 6 has been seen. To have GitHub hold a merge on it, "
     "add driftlock-review to the required checks in the repository's rule for the default branch.",
@@ -533,10 +553,18 @@ def review_file():
 EARLIER = {"8895a897a5e50ca5558196591f4ec4134b3c72125bd219b215efb88808a3fb28": "0.6.0",
            "58a3d5cac9c36dd846553c321ba7183f2aeed9ac325af8f6da5487bb50213bda": "0.6.1",
            "352a58dcd431572a8c62342d354622f7ed3456d424a195bed2196e7ed0b3aa3c": "0.6.2",
-           "e022f3b8922da23da397a0ee7aba9d1db992693fedb626579e9cd53c5a07c2c8": "0.6.3"}
-# A review file and the owner's permission line belong together. The files of these releases read the
-# earlier line, which has no words about a spending cap.
-UNCAPPED = ("0.6.0", "0.6.1", "0.6.2")
+           "e022f3b8922da23da397a0ee7aba9d1db992693fedb626579e9cd53c5a07c2c8": "0.6.3",
+           "96fec5952f35a70defde67c238c9ba58f35bdbe0eff71dcd5e1a56ab3ea59408": "0.6.4"}
+# How an earlier file is switched off is not the same for all of them. The file 0.6.0 wrote has no
+# permission line at all. Those of 0.6.1 and 0.6.2 read the earlier line, which has no words about a
+# spending cap. Any later one reads the same line as this release's file.
+UNSWITCHED = ("0.6.0",)
+UNCAPPED = ("0.6.1", "0.6.2")
+NO_SWITCH = ("That file does not read the DRIFTLOCK_REVIEW variable, so it has no permission line and "
+             "deleting the variable does not stop it. It can ask for a review for as long as a reviewer's "
+             "secret is stored. Before replacing it the owner pauses it themselves, by deleting every "
+             "reviewer secret stored for it or by disabling that workflow on GitHub, and sees that no run "
+             "of it is still going.")
 PAIRED = ("That file and the owner's permission line belong together. It reads the earlier line, which has "
           "no words about a spending cap, and refuses the line this release asks for. This release's file "
           "refuses the earlier line. So the owner reviews both before replacing either, and deletes the "
@@ -629,7 +657,8 @@ def main(argv):
                 "the one DriftLock %s wrote, with the same text once line ends are set aside. This "
                 "release's file checks more before it asks for a review. %s Show it to the owner: replacing "
                 "it is their own act, and this tool never does it."
-                % (older, PAIRED if older in UNCAPPED else SAME_LINE) if older else
+                % (older, NO_SWITCH if older in UNSWITCHED else PAIRED if older in UNCAPPED else SAME_LINE)
+                if older else
                 "not what this tool writes. It may come from another release of DriftLock, or it may have "
                 "been edited. Show it to the owner."))
             if not exact:
