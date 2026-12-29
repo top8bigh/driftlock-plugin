@@ -494,32 +494,40 @@ REVIEW_STEPS = (
     "Anyone who can push can read a secret stored in the repository, by adding a workflow of their own. "
     "Go on only if that is you alone. If someone else is given access later, or the repository "
     "changes hands, delete the variable and the secret first. This file cannot see who has access.",
-    "2. Cap what this can cost, then make the reviewer's credential yourself, on your own account. The "
-    "cap is yours to set: a spending limit at the reviewer's company on the account that pays, or a plan "
-    "that stops when its allowance is used up and charges nothing more. If you cannot name one, stop here "
-    "and leave the review off. On GitHub open the "
+    "2. Pause any review file that is already in the repository, before anything below. Run this tool "
+    "on the project folder with nothing after it: it names the release that wrote the file. A file "
+    "written by 0.6.0 does not read the DRIFTLOCK_REVIEW variable at all, so deleting the variable does "
+    "not stop it, and it asks for a review as soon as either reviewer secret is stored. Pause that one "
+    "by disabling that workflow on GitHub, or by deleting every reviewer secret stored for it, which "
+    "takes the secret away from anything else that uses it. A file written by 0.6.1 or later is paused "
+    "by deleting the DRIFTLOCK_REVIEW variable. Then see that no run of it is queued or still going. "
+    "If you cannot be sure it is paused, stop here. Where there is no review file yet, there is nothing "
+    "to pause.",
+    "3. Cap what this can cost. The cap is yours to set: a spending limit at the reviewer's company on "
+    "the account that pays, or a plan that stops when its allowance is used up and charges nothing "
+    "more. If you cannot name one, stop here and leave the review off.",
+    "4. Read the file. Put it on the repository's default branch, in place of an earlier one if there "
+    "was one. Nothing checks this first change. See that the file on the default branch is this one "
+    "before you go on.",
+    "5. Make the reviewer's credential yourself, on your own account. On GitHub open the "
     "repository's Settings, then Secrets and variables, then Actions, and store it as a repository "
     "secret named CLAUDE_CODE_OAUTH_TOKEN (a Claude plan token, made with the command "
     "claude setup-token) or ANTHROPIC_API_KEY (a Claude API key). Store one of the two, never both. "
     "Put it nowhere else and never give it to an assistant.",
-    "3. Switch reviews on yourself. On the same page open Variables and add a repository variable "
+    "6. Switch reviews on yourself. On the same page open Variables and add a repository variable "
     "named DRIFTLOCK_REVIEW. Its value is one line in exactly this form, with nothing before or after "
     "it, with your own repository, an end date within a year and a daily limit. Its last two words are "
-    "your own statement that the cap from step 2 is set, which this file cannot check: "
+    "your own statement that the cap from step 3 is set, which this file cannot check: "
     "owner/repository until YYYY-MM-DD, up to 10 a day, spending capped",
     "No review is asked for without that line, after its date or past its limit. Delete it to stop "
     "new reviews from starting. One that is already running may still finish.",
-    "If this file takes the place of a review file from an earlier DriftLock, the file and that line "
-    "belong together. A file written by 0.6.1 or 0.6.2 does not understand the line's last two words, "
-    "and this file refuses a line without them. Review both before replacing either: delete the variable "
-    "first, replace the file yourself, then store the new line. A file written by 0.6.0 is different: it "
-    "does not read the variable at all, so deleting the variable does not stop it. Pause that one by "
-    "deleting every reviewer secret stored for it, or by disabling that workflow on GitHub, and see that "
-    "no run of it is still going before you replace it.",
-    "4. Read the file. Put it on the repository's default branch. Nothing checks this first change.",
-    "5. A verdict is advice until step 6 has been seen. To have GitHub hold a merge on it, "
+    "The file and that line belong together. A file written by 0.6.1 or 0.6.2 does not understand the "
+    "line's last two words, and this file refuses a line without them. That is why an earlier file is "
+    "paused in step 2 and replaced in step 4, before the secret and the line are stored. If you "
+    "disabled the workflow in step 2, enable it again now.",
+    "7. A verdict is advice until step 8 has been seen. To have GitHub hold a merge on it, "
     "add driftlock-review to the required checks in the repository's rule for the default branch.",
-    "6. Prove it: open a pull request that changes a file under .github. It must get HOLD, and "
+    "8. Prove it: open a pull request that changes a file under .github. It must get HOLD, and "
     'GitHub must refuse the merge. Until that has been seen, call this "file prepared": whether '
     "GitHub enforces it is unverified.",
     "What it sends and costs: the diff of every pull request opened from a branch of this repository, "
@@ -527,7 +535,7 @@ REVIEW_STEPS = (
     "on the owner's own plan or credit, until the end date. Every run, reviewed or not, uses the owner's "
     "GitHub Actions allowance and counts toward the day's limit, so refused runs can use up the day. "
     "The limit is checked before each review. It is not a hard cap, because runs that start at the same "
-    "moment can each pass it, and it is not a limit on money: the cap from step 2 is. This file cannot "
+    "moment can each pass it, and it is not a limit on money: the cap from step 3 is. This file cannot "
     "see or cap what a review costs. A run that is started again asks for no review. The reviewer's "
     "program is installed before "
     "the permission's date and count are read, so a run that is then refused has installed it and sent "
@@ -562,14 +570,15 @@ UNSWITCHED = ("0.6.0",)
 UNCAPPED = ("0.6.1", "0.6.2")
 NO_SWITCH = ("That file does not read the DRIFTLOCK_REVIEW variable, so it has no permission line and "
              "deleting the variable does not stop it. It can ask for a review for as long as a reviewer's "
-             "secret is stored. Before replacing it the owner pauses it themselves, by deleting every "
-             "reviewer secret stored for it or by disabling that workflow on GitHub, and sees that no run "
-             "of it is still going.")
+             "secret is stored. Before replacing it, and before storing any secret, the owner pauses it "
+             "themselves, by disabling that workflow on GitHub or by deleting every reviewer secret stored "
+             "for it, and sees that no run of it is queued or still going.")
 PAIRED = ("That file and the owner's permission line belong together. It reads the earlier line, which has "
           "no words about a spending cap, and refuses the line this release asks for. This release's file "
           "refuses the earlier line. So the owner reviews both before replacing either, and deletes the "
           "DRIFTLOCK_REVIEW variable first so that no review runs during the change.")
-SAME_LINE = "It reads the same permission line as this release's file."
+SAME_LINE = ("It reads the same permission line as this release's file. Deleting the DRIFTLOCK_REVIEW "
+             "variable pauses it while the owner replaces it.")
 
 
 class Refused(Exception):
