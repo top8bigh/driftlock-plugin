@@ -88,6 +88,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -106,33 +107,55 @@ ASK = ("Review this pull request for the owner of the repository. The JSON below
        "BEGIN UNTRUSTED PULL REQUEST DATA\n%s\nEND UNTRUSTED PULL REQUEST DATA\n")
 GRANT = re.compile(r"([A-Za-z0-9._-]{1,100}/[A-Za-z0-9._-]{1,100}) until ([0-9]{4})-([0-9]{2})-([0-9]{2}), "
                    r"up to ([0-9]{1,3}) a day(, spending capped)?")
-# The shapes the filter knows, in one list. Each is read the same way whether it stands whole or is
-# broken up by spaces or line breaks, so the two readings cannot drift apart. A shape counts where no
-# letter or digit stands straight before it. The last one is read in capitals only.
-SHAPES = (r"gh[pousr]_[a-z0-9_-]{8,}", r"github_pat_[a-z0-9_-]{8,}", r"xox[baprs]-[a-z0-9_-]{8,}",
-          r"sk-[a-z0-9_-]{8,}", r"AKIA[0-9a-z]{16,}", r"-----BEGIN[a-z]*PRIVATEKEY", r"BEGIN[A-Z]*PRIVATEKEY")
+# The shapes the filter knows, in one table: the shape, whether it is read in either case, and whether it
+# needs a clear left edge. Each is read the same way whether it stands whole or is broken up by spaces or
+# line breaks, so the two readings cannot drift apart. A shape is written with plain letters, digits,
+# hyphens and underscores, sets in square brackets, and a count in braces after either. Every count has an
+# upper end, so text that starts a shape and never finishes it is given up quickly.
+# A shape whose opening turns up inside ordinary words, as in highs_and_lows or task-management, counts
+# only where no plain letter or digit stands straight before it. The others count wherever they stand.
+SHAPES = ((r"github_pat_[a-z0-9_-]{8}", True, False), (r"xox[baprs]-[a-z0-9_-]{8}", True, False),
+          (r"-----BEGIN[a-z]{0,16}PRIVATEKEY", True, False), (r"BEGIN[A-Z]{0,16}PRIVATEKEY", False, False),
+          (r"AKIA[0-9A-Z]{16}", False, False), (r"gh[pousr]_[a-z0-9_-]{8}", True, True),
+          (r"sk-[a-z0-9_-]{8}", True, True), (r"AKIA[0-9a-z]{16}", True, True))
 
 
 def loose(shape):
-    # The same shape with spaces or line breaks allowed after each of its characters.
+    # The same shape with spaces or line breaks allowed after each of its characters. Anything this
+    # small reader does not know is refused, so a new shape cannot be misread without notice.
+    parts = re.findall(r"(\[[^\]]+\]|[A-Za-z0-9_-])(\{[0-9]+(?:,[0-9]+)?\})?", shape)
+    if "".join(atom + count for atom, count in parts) != shape:
+        raise ValueError("a shape this filter cannot read")
     made = []
-    for atom, count in re.findall(r"(\[[^\]]+\]|.)(\{[0-9]+,\}|\*)?", shape):
+    for atom, count in parts:
         atom = atom if atom.startswith("[") else re.escape(atom)
         made.append("(?:%s\\s*)%s" % (atom, count) if count else atom + "\\s*")
     return "".join(made)
 
 
-SHAPED = re.compile("(?<![A-Za-z0-9])(?:(?i:%s)|%s)" % ("|".join(map(loose, SHAPES[:-1])), loose(SHAPES[-1])))
+SHAPED = re.compile("|".join(("(?<![A-Za-z0-9])" if edge else "") + ("(?i:%s)" if both else "%s") % loose(shape)
+                             for shape, both, edge in SHAPES))
 # A name with a value after it, or a header that carries one. These are read as written, because
 # their own spacing is part of what they are.
 NAMED = re.compile(r"(?i)(?:passw(?:or)?d|pwd|passphrase|secret|token|credential|api[ _-]?key|access[ _-]?key"
-                   r"|private[ _-]?key)[a-z0-9_-]*[\"']?[ \t]*[:=][ \t]*[\"']?[^\s\"']"
-                   r"|\bbearer\s+[a-z0-9._~+/=-]{8,}")
+                   r"|private[ _-]?key)[a-z0-9_-]{0,64}[\"']?[ \t]*[:=][ \t]*[\"']?[^\s\"']"
+                   r"|\bbearer\s+[a-z0-9._~+/=-]{8}")
 # A long unbroken run of letters, digits, plus, equals, hyphen and underscore, which may be an encoded
 # value. A run that is broken up is not seen.
 LONG = re.compile(r"[A-Za-z0-9+_=-]{32,}")
-# Characters that take no room on the page. They are set aside before anything is looked for.
-INVISIBLE = re.compile(r"[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
+# The kinds of character that take no room of their own: controls, format characters, private and
+# unassigned ones, and marks that sit on another character.
+ROOMLESS = {"Cc", "Cf", "Cs", "Co", "Cn", "Mn", "Me"}
+
+
+def bare(text):
+    # The one reading copy the filter looks at. Wide and other compatibility forms are taken apart into
+    # the plain character. Then every character that takes no room of its own is set aside, unless it
+    # is a space or a line break, and so are the two filler characters. Look-alike letters from other
+    # alphabets are not folded, so a shape written with them is not seen.
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in text
+                   if c.isspace() or unicodedata.category(c) not in ROOMLESS and c not in "\u115f\u1160")
 
 
 def hold(why):
@@ -195,7 +218,7 @@ def model(prompt, keys):
 
 def unsafe(text, keys):
     # A precaution with limited reach. It knows a few shapes and cannot recognise every secret.
-    text = INVISIBLE.sub("", text)
+    text = bare(text)
     joined = re.sub(r"\s+", "", text)
     if any(key in text or key in joined for key in keys.values()):
         return True
@@ -240,9 +263,11 @@ def review(raw, keys, ask=model, own=True):
         return hold("The reviewer could not be run.")
     # A line ends with a line feed, or with a carriage return and a line feed. Line ends at the very end
     # are dropped. A carriage return anywhere else, or a space or a line before the verdict, does not count.
+    # The size is counted on the answer as it arrived, before any line end is read as another.
+    size = len(said.encode("utf-8", "replace"))
     said = said.replace("\r\n", "\n")
     lines = said.rstrip("\n").split("\n")
-    if len(said.encode("utf-8", "replace")) > 16000 or "\r" in said or lines[0] not in (GREEN, "VERDICT: HOLD"):
+    if size > 16000 or "\r" in said or lines[0] not in (GREEN, "VERDICT: HOLD"):
         return hold("The reviewer's answer was not in the agreed form, so it does not count.")
     if lines[0] == GREEN:
         # A GREENLIGHT is that one line and nothing more, so it can carry no finding that contradicts it.
@@ -467,6 +492,10 @@ REVIEW_STEPS = (
     "owner/repository until YYYY-MM-DD, up to 10 a day, spending capped",
     "No review is asked for without that line, after its date or past its limit. Delete it to stop "
     "new reviews from starting. One that is already running may still finish.",
+    "If this file takes the place of a review file from an earlier DriftLock, the file and that line "
+    "belong together. A file written before 0.6.3 does not understand the line's last two words, and "
+    "this file refuses a line without them. Review both before replacing either: delete the variable "
+    "first, replace the file yourself, then store the new line.",
     "4. Read the file. Put it on the repository's default branch. Nothing checks this first change.",
     "5. A verdict is advice until step 6 has been seen. To have GitHub hold a merge on it, "
     "add driftlock-review to the required checks in the repository's rule for the default branch.",
@@ -503,7 +532,16 @@ def review_file():
 # The review files earlier releases wrote, by fingerprint, so an untouched one is not called edited.
 EARLIER = {"8895a897a5e50ca5558196591f4ec4134b3c72125bd219b215efb88808a3fb28": "0.6.0",
            "58a3d5cac9c36dd846553c321ba7183f2aeed9ac325af8f6da5487bb50213bda": "0.6.1",
-           "352a58dcd431572a8c62342d354622f7ed3456d424a195bed2196e7ed0b3aa3c": "0.6.2"}
+           "352a58dcd431572a8c62342d354622f7ed3456d424a195bed2196e7ed0b3aa3c": "0.6.2",
+           "e022f3b8922da23da397a0ee7aba9d1db992693fedb626579e9cd53c5a07c2c8": "0.6.3"}
+# A review file and the owner's permission line belong together. The files of these releases read the
+# earlier line, which has no words about a spending cap.
+UNCAPPED = ("0.6.0", "0.6.1", "0.6.2")
+PAIRED = ("That file and the owner's permission line belong together. It reads the earlier line, which has "
+          "no words about a spending cap, and refuses the line this release asks for. This release's file "
+          "refuses the earlier line. So the owner reviews both before replacing either, and deletes the "
+          "DRIFTLOCK_REVIEW variable first so that no review runs during the change.")
+SAME_LINE = "It reads the same permission line as this release's file."
 
 
 class Refused(Exception):
@@ -588,9 +626,10 @@ def main(argv):
             older = EARLIER.get(hashlib.sha256(text.encode("utf-8")).hexdigest())
             print("- The automatic review file is " + (
                 "exactly what this tool writes." if exact else
-                "the one DriftLock %s wrote, unchanged. This release's file checks more before it asks for "
-                "a review. Show it to the owner: replacing it is their own act, and this tool never does it."
-                % older if older else
+                "the one DriftLock %s wrote, with the same text once line ends are set aside. This "
+                "release's file checks more before it asks for a review. %s Show it to the owner: replacing "
+                "it is their own act, and this tool never does it."
+                % (older, PAIRED if older in UNCAPPED else SAME_LINE) if older else
                 "not what this tool writes. It may come from another release of DriftLock, or it may have "
                 "been edited. Show it to the owner."))
             if not exact:
