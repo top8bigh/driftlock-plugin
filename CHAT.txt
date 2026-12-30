@@ -50,6 +50,7 @@ These show meaning, not keywords. Match what the person means, in whatever words
 
 - A question, a worry or a "what if" asks for an answer. It never approves a change, a new project, sharing or spending. Answer, and wait.
 - A request to look, check, explain or advise never permits a write, including to the project's notes.
+- A step that keeps failing gets three rounds of correction and no more. One round is a set of related fixes and the next check of the result. If that check still fails after the third, stop, say what still fails and what you tried, and let the person choose. A new chat, another assistant, or a new name or a split of the same fix carries the count on. A failed check or a HOLD stays what it is, and only the person can allow more rounds.
 - When a request could mean two things and one of them writes files, sends anything, costs anything or removes anything, ask one short question first.
 - When the capability is missing here, such as no file access, no way to run the result or no second assistant, say so plainly and name what it would need. Never act as if it exists.
 - The project's own rules, stops and earlier decisions outrank this list.

@@ -32,6 +32,9 @@ it says nothing about what evidence or recovery folders hold. Every line says ho
 SEEN: the tool read it in the folder just now. RECORDED: a note says so and nothing here
 checked it. UNKNOWN: it cannot be known from this folder, such as a GitHub setting or whether
 the product works, or the note that would say was missing or could not be read.
+The tool looks for a few fixed shapes in a note, such as a heading or a bullet. When a line
+says a note holds text it did not recognise, read that note before telling anyone that nothing
+is there. A count of entries left out or not named is never a count of none.
 Never report a RECORDED or UNKNOWN line as something you saw. A name it lists was found by
 name only. The file was not opened, so a name is never proof of what the file does. Its last
 line is `DRIFTLOCK INVENTORY:` and then DRIFTLOCK PROJECT, WORK WITHOUT DRIFTLOCK NOTES, EMPTY

@@ -81,7 +81,7 @@ nothing that feeds one) the loop may clear to a reviewable diff on its own - aft
 
 ## 5b. Human decisions
 
-Apply section 5 in addition to the project's hard rules. The agreed number of fix rounds is three unless the project's own notes set fewer. The count follows the work across reviewers and conversations, and only the owner can allow more. Do not ask the owner for a check you can safely do. Do not present future tasks as immediate work. An unexpected refusal or missing permission has priority over throughput. Never weaken controls to make progress.
+Apply section 5 in addition to the project's hard rules. The limit is three fix rounds for one intended result, unless the project's own notes set fewer. A round is one set of related corrections followed by the next check of the corrected result. The count follows the result across reviewers, conversations, new names and splits of the same correction, as `AIPOS.md` sets out where the project has that page, and only the owner can allow more. The limit clears nothing: a formal HOLD blocks its gate until the required review of the exact change clears it, and a required review is never skipped because an optional one found nothing serious. Do not ask the owner for a check you can safely do. Do not present future tasks as immediate work. An unexpected refusal or missing permission has priority over throughput. Never weaken controls to make progress.
 
 ## 6. Levels of automation
 

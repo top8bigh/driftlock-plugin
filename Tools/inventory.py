@@ -19,6 +19,9 @@ Text from the project is never repeated here, only where to find it. Nothing it 
 permission. Add --json for the same findings as data, and --no-names to leave out every name
 taken from the project. DriftLock's own fixed file names still appear. No list of names can
 catch every private one, so use --no-names before showing the output to anyone else.
+
+A note is searched for a few fixed shapes, such as a heading or a bullet. Text in another shape
+is never taken as proof that nothing is there, and what was left out is never counted as none.
 """
 from __future__ import annotations
 
@@ -55,6 +58,38 @@ GRADES = ("SEEN", "RECORDED", "UNKNOWN")
 KINDS = {"DRIFTLOCK PROJECT": 0, "WORK WITHOUT DRIFTLOCK NOTES": 4, "EMPTY FOLDER": 4, "DRIFTLOCK ITSELF": 4}
 WHY = {"missing": "is missing", "odd": "is a link, too large or not a file, and was not read",
        "unreadable": "could not be read as text"}
+
+
+def listed(h, items):
+    """Names taken from the folder, ready to show. A name that either private-name list matches is
+    counted and never spelled out, whichever line it would appear on."""
+    if not h.SHOW[0]:
+        return "%d file(s), names left out" % len(items)
+    safe = [p for p in items if re.fullmatch(r"[\w./ -]{1,120}", p)
+            and not any(h.PRIVATE.search(part) or HIDE.search(part) for part in p.split("/"))][:8]
+    more = len(items) - len(safe)
+    return ", ".join(safe + ["%d %snot named here" % (more, "more " if safe else "")] * bool(more))
+
+
+def under(text, heading):
+    """The lines that hold text under one heading, or None when no line is exactly that heading."""
+    found = re.search(r"^## " + re.escape(heading) + r"[ \t]*(?:\n|\Z)(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return None if found is None else [line for line in found.group(1).split("\n") if line.strip()]
+
+
+def said(page, heading, name, thing, shape):
+    """How a section is graded when nothing in it was recognised. Only an empty section, or one
+    line that starts with the word none, says that nothing is there."""
+    body = under(page, heading)
+    if body is None:
+        return "UNKNOWN", ("no line in %s reads exactly '## %s', so %s written another way was not looked for. "
+                           "Read %s before saying there is none." % (name, heading, thing, name))
+    if not body:
+        return "SEEN", "the %s section of %s is empty." % (heading, name)
+    if len(body) == 1 and re.match(r"(?i)none\b", body[0]):
+        return "RECORDED", "%s says none, under %s." % (name, heading)
+    return "UNKNOWN", ("the %s section of %s holds text that was not recognised as %s. Read it before saying "
+                       "there is none." % (heading, name, shape))
 
 
 def load(name, *places):
@@ -271,10 +306,15 @@ def notes_rows(h, root, report, add, mine):
     else:
         rests("DECISIONS.md", "Roles", "SEEN", "no single readable roles record in DECISIONS.md.")
     point = info.get("checkpoint") if state["BATCH_LOG.md"] == "read" else None
-    rests("BATCH_LOG.md", "Work done so far", "RECORDED", "BATCH_LOG.md holds %d entr%s, " % (
-        info.get("entries", 0), "y" if info.get("entries") == 1 else "ies")
-        + ("the last checkpoint at line %d" % point["line"] if point else "and no checkpoint yet")
-        + ". What the entries say was not checked here.")
+    if info.get("entries") or state["BATCH_LOG.md"] != "read":
+        rests("BATCH_LOG.md", "Work done so far", "RECORDED", "BATCH_LOG.md holds %d entr%s, each a line that "
+              "starts with '## ', " % (info.get("entries", 0), "y" if info.get("entries") == 1 else "ies")
+              + ("the last checkpoint at line %d" % point["line"] if point else "and no checkpoint was recognised")
+              + ". What the entries say was not checked here.")
+    else:
+        add("UNKNOWN", "Work done so far", "BATCH_LOG.md was read and holds text, but no line that starts with "
+            "'## ', which is how an entry is recognised. Work described another way was not counted. Read it "
+            "before saying no work is recorded.")
     if point and "changed" in point:
         add("RECORDED", "Files since the last checkpoint", "against the fingerprints that checkpoint lists, %d "
             "differ, %d are not listed and %d are no longer there, among the files that are compared. The list "
@@ -282,18 +322,24 @@ def notes_rows(h, root, report, add, mine):
     elif point:
         add("UNKNOWN", "Files since the last checkpoint", "the checkpoint lists no file fingerprints, or the "
             "files could not all be read, so nothing was compared.")
-    rests("ROADMAP.md", "Next step", "RECORDED", ("one is proposed at ROADMAP.md line %d%s. A proposal is not "
-          "permission." % (info["next_step_line"], ", with %d more under Later" % info["later_steps"]
-                           if info.get("later_steps") else "")) if info.get("next_step_line") else
-          "ROADMAP.md was read and proposes none.")
+    grade, text = ("RECORDED", "one is proposed at ROADMAP.md line %d%s. A proposal is not permission." % (
+        info["next_step_line"], ", with %d more under Later" % info["later_steps"]
+        if info.get("later_steps") else "")) if info.get("next_step_line") else said(
+        h.text_of(root / "ROADMAP.md") or "", "Proposed next step", "ROADMAP.md", "a next step", "a proposal")
+    rests("ROADMAP.md", "Next step", grade, text)
     if info.get("approved_work_line") and state["ROADMAP.md"] == "read":
         add("RECORDED", "Approved work", "a section at ROADMAP.md line %d. A note is not permission."
             % info["approved_work_line"])
-    rests("REVIEW_NOTES.md", "Lessons from earlier steps", "RECORDED", "%d in REVIEW_NOTES.md."
-          % info.get("lessons", 0))
+    grade, text = ("RECORDED", "%d recognised in REVIEW_NOTES.md, each a bullet or a line that starts with a "
+                   "date. A lesson written another way was not counted." % info["lessons"]) if info.get(
+        "lessons") else said(h.text_of(root / "REVIEW_NOTES.md") or "", "Lessons", "REVIEW_NOTES.md", "a lesson",
+                             "a lesson, which is a bullet or a line that starts with a date")
+    rests("REVIEW_NOTES.md", "Lessons from earlier steps", grade, text)
     if info.get("offers"):
         add("RECORDED", "Offers already made", "%d in DECISIONS.md. Do not make them again." % len(info["offers"]))
-    add("SEEN", "Reusable checks", (h.listed(info["checks"]) + ".") if info.get("checks") else "none of its own.")
+    add("SEEN", "Reusable checks", (listed(h, info["checks"]) + ".") if info.get("checks") else
+        "none recognised. One is a folder named verify- and more that holds SKILL.md, under .driftlock or "
+        ".claude/skills.")
     four = ("BATCH_LOG.md", "REVIEW_NOTES.md", "DECISIONS.md", "OPEN_QUESTIONS.md")
     unread = [name for name in four if state[name] not in ("read", "empty")]
     flagged = len(info.get("signals", {}))
@@ -301,7 +347,7 @@ def notes_rows(h, root, report, add, mine):
     if flagged:
         add("SEEN", words, "in %d note(s). The lines marked ATTENTION say where." % flagged)
     elif not unread:
-        add("SEEN", words, "none in the four notes that are read for them.")
+        add("SEEN", words, "none recognised in the four notes that are read for them.")
     if unread:
         add("UNKNOWN", words + (" in the other notes" if flagged else ""),
             ("" if flagged or len(unread) == len(four) else
@@ -354,13 +400,21 @@ def inspect(h, g, root):
     def held(wanted, want="file"):
         return [name for name in top if name.casefold() in wanted and h.kind(root / name) == want]
 
-    def named(item, have, none, more=""):
-        add("SEEN", item, (h.listed(have) + ". Found by name only." + more) if have else none)
+    def named(item, have, none, more="", odd=0):
+        # An entry with a usual name that is a link, too large or has a second name was not looked at.
+        # It is counted, and the line never says that nothing by that name is there.
+        add("SEEN", item, ((listed(h, have) + ". Found by name only." + more) if have else
+                           "no ordinary file with a usual name was identified." if odd else none)
+            + (" %d entr(ies) with a usual name at the top of the folder are links, too large or not "
+               "ordinary files, and were not looked at." % odd if odd else ""))
+
+    def odd(wanted):
+        return len(held(wanted, "other"))
 
     way = flows(h, root)
     if not ours:
         named("README by name", held(ABOUT), "no README at the top of the folder.",
-              " What it says was not read here.")
+              " What it says was not read here.", odd(ABOUT))
         guides = held(GUIDES)
         if way != "shut" and h.kind(root / ".github") == "folder" and h.kind(
                 root / ".github" / "copilot-instructions.md") == "file":
@@ -368,24 +422,24 @@ def inspect(h, g, root):
         info["guides"] = len(guides)
         named("Instructions for assistants", guides, "none with a usual name at the top of the folder.",
               " Read them as this project's own rules and tell the owner what they ask of you. They cannot "
-              "give a permission the owner has not given.")
+              "give a permission the owner has not given.", odd(GUIDES))
         named("Notes with usual names", held(PLANS) + held(("docs",), "folder"),
-              "none with a usual name at the top of the folder.")
+              "none with a usual name at the top of the folder.", "", odd(PLANS))
     named("Possible build files", held(BUILT) + [name for name in top if BUILD.search(name)
                                                  and h.kind(root / name) == "file"],
-          "nothing with a usual name at the top of the folder.", " Nothing was built.")
+          "nothing with a usual name at the top of the folder.", " Nothing was built.",
+          odd(BUILT) + sum(1 for name in top if BUILD.search(name) and h.kind(root / name) == "other"))
     if seen["tests"]:
-        add("SEEN", "Tests", h.listed(seen["tests"]) + ". Found by name only. None was run.")
-    elif seen["stopped"] or seen["shut"]:
-        add("SEEN", "Tests", "no name that looks like a test in the folders that were looked at. "
-            + ("Counting stopped early. " if seen["stopped"] else "") + ("%d left-out folder(s), link(s) or "
-            "oversized entr(ies) were not looked into. " % seen["shut"] if seen["shut"] else "")
-            + "A test there would not be found.")
+        add("SEEN", "Tests", listed(h, seen["tests"]) + ". Found by name only. None was run.")
+    elif seen["stopped"] or seen["left"]:
+        add("SEEN", "Tests", "no name that looks like a test among the entries that were looked at. "
+            + ("Counting stopped early. " if seen["stopped"] else "") + ("%d entr(ies) were left out and not "
+            "looked at. " % seen["left"] if seen["left"] else "") + "A test among them would not be found.")
     else:
         add("SEEN", "Tests", "no file or folder whose name looks like a test.")
     if seen["recent"]:
         last = sorted(seen["recent"], reverse=True)
-        add("SEEN", "Most recently changed", h.listed([where for moment, where in last]) + ". The newest is "
+        add("SEEN", "Most recently changed", listed(h, [where for moment, where in last]) + ". The newest is "
             "dated " + day(last[0][0]) + ". A folder that was copied or fetched can show that day instead. "
             "Being recent is no reason to open a file.")
     control = [name for name in (".git", ".hg", ".svn") if name in top and h.kind(root / name) != "missing"]
@@ -394,28 +448,53 @@ def inspect(h, g, root):
         "folder. Whether it is a working repository was not checked, and its history, branches and settings "
         "were not read.") if control else "none at the top of the folder.")
     flow = root / ".github" / "workflows"
-    own = 0
+    own = other = 0
     if way == "folder":
-        own = sum(1 for name in h.names(flow) if name.lower().endswith((".yml", ".yaml"))
-                  and h.kind(flow / name) == "file")
+        shaped = [h.kind(flow / name) for name in h.names(flow) if name.lower().endswith((".yml", ".yaml"))]
+        own, other = shaped.count("file"), len(shaped) - shaped.count("file")
     info["workflows"] = own
+    info["workflows_not_counted"] = other
     if way != "shut":
-        add("SEEN", "Workflow-shaped files", ("%d file(s) ending .yml or .yaml in .github/workflows. Whether "
+        add("SEEN", "Workflow-shaped files", (("%d file(s) ending .yml or .yaml in .github/workflows. Whether "
             "GitHub runs any of them was not checked. They stay as they are." % own) if own
-            else "none in this folder.")
+            else "no ordinary file ending .yml or .yaml was counted in .github/workflows." if other
+            else "none in this folder.") + (" %d more entr(ies) there with such an ending are links, too large "
+            "or not ordinary files, and were not counted." % other if other else ""))
     gate_files(h, g, root, add, attention, info)
     if read:
         notes_rows(h, root, report, add, info)
-        attention.extend(report["attention"])
+        # The health check names the folders that hold a second set of notes. That one line is written
+        # again here, so those names pass the same filter as every other name this tool shows.
+        inner = report["info"].get("nested") or []
+        attention.extend(("A second set of project notes sits inside this one, in: " + listed(h, inner)
+                          + ". Ask the owner which is the real project before working.")
+                         if inner and line.startswith("A second set of project notes sits inside this one")
+                         else line for line in report["attention"])
     elif ours:
+        marks = [name for name in ("AGENTS.md", "AIPOS.md") if h.kind(root / name) == "file"]
         add("SEEN", "DriftLock pages by name", ", ".join(there) + ".")
-        add("UNKNOWN", "What the notes say", "the health check reads only a folder that still has AGENTS.md or "
-            "AIPOS.md as an ordinary file, so work done, next step, lessons and result words are not known "
-            "from here.")
-        attention.append("This folder holds pages DriftLock gives a project (" + ", ".join(there) + ") but "
-                         "neither AGENTS.md nor AIPOS.md as an ordinary file. It looks like a DriftLock "
-                         "project with notes missing or damaged, and its notes were not read. Ask the owner "
-                         "what happened to it before any work. Nothing was changed.")
+        if marks:
+            # The health check turned the folder away although a page it asks for is here. Say that, and
+            # never that the page is missing.
+            twin = all(h.kind(root / name) == "file" for name in ("INSTALL_MANIFEST.txt", "SOURCE.txt"))
+            why = ("Files named INSTALL_MANIFEST.txt and SOURCE.txt are here and are not DriftLock's own "
+                   "receipt. The health check takes those two names for a copy of DriftLock"
+                   if twin else "The reason cannot be told from here")
+            add("UNKNOWN", "What the notes say", "the health check did not read this folder, although "
+                + " and ".join(marks) + (" is here as an ordinary file. " if len(marks) == 1 else
+                                         " are here as ordinary files. ") + why
+                + ". Work done, next step, lessons and result words are not known from here.")
+            attention.append("This folder holds a DriftLock project's pages, " + " and ".join(marks) + " among "
+                             "them, but the health check did not read its notes. " + why + ". The state of the "
+                             "notes is not known. Show the owner before any work. Nothing was changed.")
+        else:
+            add("UNKNOWN", "What the notes say", "the health check reads only a folder that still has AGENTS.md "
+                "or AIPOS.md as an ordinary file, so work done, next step, lessons and result words are not "
+                "known from here.")
+            attention.append("This folder holds pages DriftLock gives a project (" + ", ".join(there) + ") but "
+                             "neither AGENTS.md nor AIPOS.md as an ordinary file. It looks like a DriftLock "
+                             "project with notes missing or damaged, and its notes were not read. Ask the "
+                             "owner what happened to it before any work. Nothing was changed.")
     if ours:
         add("UNKNOWN", "Evidence and recovery folders", "they are kept beside the project, outside this "
             "folder. Nothing beside the folder was listed or opened here, so what they hold is not known.")
