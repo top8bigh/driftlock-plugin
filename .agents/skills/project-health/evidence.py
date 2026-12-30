@@ -87,8 +87,10 @@ def saved(h, store, name):
     pieces = parts(name)
     if pieces is None:
         return "unsafe", None
-    if h.kind(store) != "folder":
-        return "missing", None
+    there = h.kind(store)
+    if there != "folder":
+        # Not there is one thing. There, and not an ordinary folder, was not opened: nothing is known.
+        return ("missing" if there == "missing" else "shut"), None
     place = store
     for piece in pieces[:-1]:
         place = place / piece
@@ -120,12 +122,12 @@ def prints(data):
 
 
 def stated(data):
-    """The results a saved file states, in the one recognised shape. Usually one, sometimes none."""
+    """Every result line a saved file holds, in the one recognised shape. Two alike are still two."""
     try:
         text = data.decode("utf-8-sig")
     except UnicodeError:
         return []
-    return sorted(set(STATED.findall(text.replace("\r\n", "\n"))))
+    return STATED.findall(text.replace("\r\n", "\n"))
 
 
 def count(h, store):
@@ -154,6 +156,10 @@ def grade(h, store, name, result, digest):
     if what == "unsafe":
         return "UNKNOWN", "NOT OPENED", ("the name it gives is not a plain name inside the evidence folder, so "
                                          "no file was opened for it.")
+    if what == "shut":
+        return "UNKNOWN", "NOT OPENED", ("what sits where the evidence folder should be is a link or not an "
+                                         "ordinary folder, so nothing in it was opened. Whether the file is "
+                                         "there is not known.")
     if what == "missing":
         return "SEEN", "MISSING", ("no file of that name is in the evidence folder beside the project. The log "
                                    "points at proof that is not there.")
@@ -165,8 +171,8 @@ def grade(h, store, name, result, digest):
                                    "is not the file the log points at, or it was edited afterwards.")
     said = stated(data)
     if len(said) > 1:
-        return "SEEN", "DISAGREES", ("the file is the one recorded, and it states more than one result. Read it "
-                                     "before repeating either.")
+        return "SEEN", "DISAGREES", ("the file is the one recorded, and it holds more than one line that states a "
+                                     "result. Read it before repeating any of them.")
     if not said:
         return "UNKNOWN", "NO RESULT", ("the file is the one recorded, and no line in it reads exactly 'Result: ' "
                                         "and then PASS, FAIL or NOT VERIFIED. A result written another way was "
@@ -273,6 +279,8 @@ def line(h, root, name):
     if what != "file":
         return None, {"unsafe": "Give a plain name inside the evidence folder, with / between folders.",
                       "missing": "No file of that name is in the evidence folder beside the project.",
+                      "shut": "What sits where the evidence folder should be is a link or not an ordinary "
+                              "folder, so it was not opened. Nothing was written.",
                       "other": "What has that name is a link, too large or not an ordinary file."}[what]
     said = stated(data)
     if len(said) != 1:
