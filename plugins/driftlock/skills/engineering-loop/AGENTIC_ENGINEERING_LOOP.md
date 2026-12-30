@@ -81,7 +81,7 @@ nothing that feeds one) the loop may clear to a reviewable diff on its own - aft
 
 ## 5b. Human decisions
 
-Apply section 5 in addition to the project's hard rules. Do not ask the owner for a check you can safely do. Do not present future tasks as immediate work. An unexpected refusal or missing permission has priority over throughput. Never weaken controls to make progress.
+Apply section 5 in addition to the project's hard rules. The agreed number of fix rounds is three unless the project's own notes set fewer. The count follows the work across reviewers and conversations, and only the owner can allow more. Do not ask the owner for a check you can safely do. Do not present future tasks as immediate work. An unexpected refusal or missing permission has priority over throughput. Never weaken controls to make progress.
 
 ## 6. Levels of automation
 
