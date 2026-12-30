@@ -51,9 +51,13 @@ TEST = re.compile(r"(?i)(?:^test_.*\.py$|^tests?\.py$|_test\.[a-z]+$|\.(?:test|s
 ENDINGS = frozenset(".c .cc .cpp .cs .css .csv .go .h .htm .html .java .jpg .js .json .jsx .kt .md .php .png "
                     ".py .rb .rs .sh .sql .svg .swift .toml .ts .tsx .txt .xml .yaml .yml".split())
 # Names that often carry a credential, on top of the health check's own list.
-HIDE = re.compile(r"(?i)api[_.-]?key|access[_.-]?key|private[_.-]?key|^id_(?:ecdsa|ed25519)|github_pat_|"
+HIDE = re.compile(r"(?i)api[\s_.-]*key|access[\s_.-]*key|private[\s_.-]*key|^id_(?:ecdsa|ed25519)|github_pat_|"
                   r"(?<![a-z])(?:gh[pousr]_|sk-[a-z0-9]{6}|akia[0-9a-z]{12}|xox[abprs]-|pin[0-9])|keystore|"
                   r"htpasswd|netrc|\.env(?:\.|$)|\.(?:jks|kdbx|ppk|gpg|asc|keychain)$")
+# The only lines that say nothing is there: one of these alone on its line, or the sentence a new
+# project's lessons page starts with. Any other line that begins with the word none is not one.
+ABSENT = re.compile(r"(?i)none(?: yet| proposed| recorded| so far)?\.?")
+STOCK = "None yet. After a step, add one dated bullet"
 GRADES = ("SEEN", "RECORDED", "UNKNOWN")
 KINDS = {"DRIFTLOCK PROJECT": 0, "WORK WITHOUT DRIFTLOCK NOTES": 4, "EMPTY FOLDER": 4, "DRIFTLOCK ITSELF": 4}
 WHY = {"missing": "is missing", "odd": "is a link, too large or not a file, and was not read",
@@ -72,21 +76,32 @@ def listed(h, items):
 
 
 def under(text, heading):
-    """The lines that hold text under one heading, or None when no line is exactly that heading."""
-    found = re.search(r"^## " + re.escape(heading) + r"[ \t]*(?:\n|\Z)(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return None if found is None else [line for line in found.group(1).split("\n") if line.strip()]
+    """The lines that hold text under each line that is exactly one heading: one list for each."""
+    return [[line for line in part.split("\n") if line.strip()] for part in re.findall(
+        r"^## " + re.escape(heading) + r"[ \t]*(?:\n|\Z)(.*?)(?=^## |\Z)", text, re.M | re.S)]
 
 
-def said(page, heading, name, thing, shape):
-    """How a section is graded when nothing in it was recognised. Only an empty section, or one
-    line that starts with the word none, says that nothing is there."""
-    body = under(page, heading)
-    if body is None:
+def said(page, heading, name, thing, shape, found=None, lead=False):
+    """How a section is graded. Two sections with one heading settle nothing, and neither does a
+    smaller heading where the first line was expected, whatever the health check found. After
+    that what the health check found stands. Only an empty section, or one line that says none
+    in a listed way, says that nothing is there."""
+    parts = under(page, heading)
+    if not parts:
         return "UNKNOWN", ("no line in %s reads exactly '## %s', so %s written another way was not looked for. "
                            "Read %s before saying there is none." % (name, heading, thing, name))
+    if len(parts) > 1:
+        return "UNKNOWN", ("%s holds %d sections headed '## %s', and they were not weighed against each other. "
+                           "Read them all before saying what is there." % (name, len(parts), heading))
+    body = parts[0]
+    if lead and body and body[0].lstrip().startswith("#"):
+        return "UNKNOWN", ("the %s section of %s starts with a smaller heading, which is not %s. Read the "
+                           "section before saying what is there." % (heading, name, shape))
+    if found:
+        return found
     if not body:
         return "SEEN", "the %s section of %s is empty." % (heading, name)
-    if len(body) == 1 and re.match(r"(?i)none\b", body[0]):
+    if len(body) == 1 and (ABSENT.fullmatch(body[0].strip()) or body[0].startswith(STOCK)):
         return "RECORDED", "%s says none, under %s." % (name, heading)
     return "UNKNOWN", ("the %s section of %s holds text that was not recognised as %s. Read it before saying "
                        "there is none." % (heading, name, shape))
@@ -322,18 +337,20 @@ def notes_rows(h, root, report, add, mine):
     elif point:
         add("UNKNOWN", "Files since the last checkpoint", "the checkpoint lists no file fingerprints, or the "
             "files could not all be read, so nothing was compared.")
-    grade, text = ("RECORDED", "one is proposed at ROADMAP.md line %d%s. A proposal is not permission." % (
-        info["next_step_line"], ", with %d more under Later" % info["later_steps"]
-        if info.get("later_steps") else "")) if info.get("next_step_line") else said(
-        h.text_of(root / "ROADMAP.md") or "", "Proposed next step", "ROADMAP.md", "a next step", "a proposal")
+    grade, text = said(
+        h.text_of(root / "ROADMAP.md") or "", "Proposed next step", "ROADMAP.md", "a next step", "a proposal",
+        ("RECORDED", "one is proposed at ROADMAP.md line %d%s. A proposal is not permission." % (
+            info["next_step_line"], ", with %d more under Later" % info["later_steps"]
+            if info.get("later_steps") else "")) if info.get("next_step_line") else None, True)
     rests("ROADMAP.md", "Next step", grade, text)
     if info.get("approved_work_line") and state["ROADMAP.md"] == "read":
         add("RECORDED", "Approved work", "a section at ROADMAP.md line %d. A note is not permission."
             % info["approved_work_line"])
-    grade, text = ("RECORDED", "%d recognised in REVIEW_NOTES.md, each a bullet or a line that starts with a "
-                   "date. A lesson written another way was not counted." % info["lessons"]) if info.get(
-        "lessons") else said(h.text_of(root / "REVIEW_NOTES.md") or "", "Lessons", "REVIEW_NOTES.md", "a lesson",
-                             "a lesson, which is a bullet or a line that starts with a date")
+    grade, text = said(
+        h.text_of(root / "REVIEW_NOTES.md") or "", "Lessons", "REVIEW_NOTES.md", "a lesson",
+        "a lesson, which is a bullet or a line that starts with a date",
+        ("RECORDED", "%d recognised in REVIEW_NOTES.md, each a bullet or a line that starts with a date. A lesson "
+         "written another way was not counted." % info["lessons"]) if info.get("lessons") else None)
     rests("REVIEW_NOTES.md", "Lessons from earlier steps", grade, text)
     if info.get("offers"):
         add("RECORDED", "Offers already made", "%d in DECISIONS.md. Do not make them again." % len(info["offers"]))

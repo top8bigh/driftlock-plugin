@@ -35,6 +35,9 @@ the product works, or the note that would say was missing or could not be read.
 The tool looks for a few fixed shapes in a note, such as a heading or a bullet. When a line
 says a note holds text it did not recognise, read that note before telling anyone that nothing
 is there. A count of entries left out or not named is never a count of none.
+The health check reads notes in an older and simpler way. When the inventory says a section is
+unrecognised, doubled or unclear, do not repeat the health check's line that nothing is there.
+Read that note and report only what it actually shows.
 Never report a RECORDED or UNKNOWN line as something you saw. A name it lists was found by
 name only. The file was not opened, so a name is never proof of what the file does. Its last
 line is `DRIFTLOCK INVENTORY:` and then DRIFTLOCK PROJECT, WORK WITHOUT DRIFTLOCK NOTES, EMPTY
