@@ -54,6 +54,7 @@ skills/operating-framework/gate.py
 skills/owner-update/SKILL.md
 skills/project-health/SKILL.md
 skills/project-health/health.py
+skills/project-health/inventory.py
 skills/prove-it/SKILL.md
 skills/recovery-copy/SKILL.md
 skills/recovery-copy/recover.py

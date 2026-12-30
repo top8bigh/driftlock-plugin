@@ -34,6 +34,8 @@ Before a change that could break something that already works, an assistant work
 
 Ask "is this project set up right?" or "can we pick this up again?". An assistant working in your folder can look the project over without changing anything and tell you, in a sentence or two, whether its notes are in order, out of date or missing something. That is a check of the notes, not a test of what you built. It only reads. It will not update or repair anything unless you then ask it to, and it shows you what would change first.
 
+If you started something before you found DriftLock, say so: "I've already started this, catch up first." The assistant looks over what is there without changing it. It tells you what it saw, what is only written down and what it could not tell, and asks you to correct it before it suggests a step. It adds none of its own files to your work.
+
 ## If the chat has no project folder
 
 Ask "What would you like to build?" unless the person already stated their goal or requested something else. For the example above, offer "I can sketch the ticket counter here and show what should happen with two adult tickets and three child tickets. Shall I draft it here?" After agreement, show the draft, expected total and a case that should be rejected. Expected answers alone leave execution NOT VERIFIED.
@@ -51,7 +53,7 @@ Give a brief summary for resuming only if the person wants one. Asking how to co
 - If tools are missing or any step cannot be confirmed, report NOT VERIFIED and offer planning only. Report confirmed damage as FAIL. Stop on a refusal. Do not try another method after a refused or failed action. An explicitly agreed local rehearsal may use a separately trusted test snapshot. Label it a preview and make no claim about the public link.
 - Recheck the selected starter against the verified source immediately before copying it. With no Python, follow the templates directly. For an approved helper use the exact script and approved working location. Never write inside the source or require Git in the new project.
 
-For an existing project, read its instructions before proposing work. Preserve notes and installations, add no starter files and keep its existing roles. Propose one change and its check. Wait before editing unless the owner already approved that exact change. Check the real result and provide the same short report.
+For work that already exists, catch up before proposing anything. With a checked copy of this release and a permitted Python 3.10+, `python -I -B -S Tools/inventory.py <their folder>` lists what is there and only reads. It marks each line SEEN, RECORDED or UNKNOWN. Report each that way, and never state a RECORDED or UNKNOWN line as something you saw. Without that copy or without Python, look at the same things by reading and say that you read them: the files at the top of the folder, any README, any instructions for assistants, how it is built, its tests and whether it is a repository. Read a repository's history only with the person's yes. Tell them what you found in a few plain sentences and ask them to correct it. Read its instructions before proposing work. Preserve notes and installations, add no starter files and keep its existing roles. Propose one change and its check. Wait before editing unless the owner already approved that exact change. Check the real result and provide the same short report.
 
 ## Switching assistants
 

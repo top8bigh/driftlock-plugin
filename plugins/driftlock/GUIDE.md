@@ -34,6 +34,8 @@ Before a change that could break something that already works, an assistant work
 
 Ask "is this project set up right?" or "can we pick this up again?". An assistant working in your folder can look the project over without changing anything and tell you, in a sentence or two, whether its notes are in order, out of date or missing something. That is a check of the notes, not a test of what you built. It only reads. It will not update or repair anything unless you then ask it to, and it shows you what would change first.
 
+If you started something before you found DriftLock, say so: "I've already started this, catch up first." The assistant looks over what is there without changing it. It tells you what it saw, what is only written down and what it could not tell, and asks you to correct it before it suggests a step. It adds none of its own files to your work.
+
 ## If the chat has no project folder
 
 Ask "What would you like to build?" unless the person already stated their goal or requested something else. For the example above, offer "I can sketch the ticket counter here and show what should happen with two adult tickets and three child tickets. Shall I draft it here?" After agreement, show the draft, expected total and a case that should be rejected. Expected answers alone leave execution NOT VERIFIED.
