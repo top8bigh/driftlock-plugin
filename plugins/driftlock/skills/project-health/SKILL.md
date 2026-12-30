@@ -51,6 +51,19 @@ is the one that says which kind of folder it is. A folder that still holds one o
 rule pages but has lost both `AGENTS.md` and `AIPOS.md` is a damaged DriftLock project. The
 inventory says so on a line starting ATTENTION and does not summarise its notes.
 
+To check saved proof, run `python -I -B -S evidence.py <folder>` using the `evidence.py` beside
+this page. It only reads and it runs nothing. For each proof line in `BATCH_LOG.md` it looks in
+the evidence folder beside the project and says whether the named file is there, whether its
+fingerprint is the one recorded, and whether the file states the result the log says. It opens
+only the files a proof line names and repeats no text from the project. Its last line is
+`DRIFTLOCK EVIDENCE:` and then SAVED PROOF MATCHES THE LOG, SAVED PROOF DOES NOT MATCH THE LOG,
+SAVED PROOF NOT SETTLED, NO PROOF LINES, NO WORK LOG or NOT VERIFIED. A match shows what was
+saved. It never means the check was sound, that it fits the work as it is now or that the
+product works: use the proof procedure for that. NO PROOF LINES is how every project made
+before this tool reads, and it is not a fault: proof written another way was not looked for,
+so read the entries before saying a step has none. Show the owner every line starting
+ATTENTION. Never edit a saved file or a proof line to make them match.
+
 When someone brings work they have already started, catch up before proposing anything. Run
 the inventory and read the files it names that bear on the work and that you are allowed to
 read. A recently changed file is not for that reason one to open. Read the repository's own

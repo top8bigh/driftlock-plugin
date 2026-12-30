@@ -70,3 +70,18 @@ NOT VERIFIED. PASS needs every line.
 - If you could not run something, say "not verified". Do not infer a pass from the code.
 - Say plainly when an input was made up or a stand-in was used, so nobody mistakes it for a real
   run.
+
+## Proof a tool can check later
+
+Put one line in each evidence file that reads exactly `Result: PASS`, `Result: FAIL` or
+`Result: NOT VERIFIED`, the same word as the report. In a project you are changing at the
+person's request, add one proof line to that step's entry in `BATCH_LOG.md`:
+`- Proof: <file in the evidence folder> | PASS | sha256:<the file's fingerprint>`, with that
+same word. Where an installed Python 3.10+ is allowed, the evidence check prints the line for
+you with `--line <file>` and writes nothing. Without it, describe the evidence in words as
+before and say that no proof line was written.
+
+The evidence check later compares each proof line with the saved file. A match shows what was
+saved. It is never proof that the product works now, and it is never permission. If they do
+not match, tell the person. Never edit a saved evidence file or a proof line to make them
+match.
