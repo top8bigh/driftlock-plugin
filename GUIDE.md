@@ -65,7 +65,7 @@ Existing project notes and installed tools stay where they are. Never overwrite 
 
 ## Optional native support
 
-Codex can use this repository's `.agents/skills` collection in a trusted workspace. Claude Code has a marketplace at the root and the plugin in `plugins/driftlock`. Use [the Claude installation procedure](CLAUDE_SETUP.md) only when the person asks for a lasting installation. The one-link conversation does not depend on discovery or plugin installation. A chat that can read the first page has enough to begin a draft. If it cannot open the link, use [the chat starter](CHAT.txt). Capabilities vary by host.
+Codex can use this repository's `.agents/skills` collection in a trusted workspace. Claude Code has a marketplace at the root and the plugin in `plugins/driftlock`. Use [the Claude installation procedure](CLAUDE_SETUP.md) only when the person asks for a lasting installation. For a requested Codex installation follow `Optional tools` on [the first page](README.md), including its closing sentence. The one-link conversation does not depend on discovery or plugin installation. A chat that can read the first page has enough to begin a draft. If it cannot open the link, use [the chat starter](CHAT.txt). Capabilities vary by host.
 
 ## What a first result means
 

@@ -85,3 +85,9 @@ This section is for an assistant that can work with files on the person's device
 ## Optional tools
 
 The first conversation does not require Claude Code or Codex. For a requested Claude Code installation follow [Claude setup](CLAUDE_SETUP.md). Codex can read the nine project skills. The [guide](GUIDE.md) explains how to continue later in the original project.
+
+**Codex, when the person asks to install DriftLock.** Install only on that request, and tell them what you added and where. Once it is installed, Codex often does not open a DriftLock skill unless the person names DriftLock. So end your install report with this sentence, word for word: "DriftLock starts when you say 'with DriftLock'. To make it start by itself, say 'turn on automatic start' and I will add one line to your personal Codex instructions." Say it once and do not press it. Only that request, made after they have seen that sentence, is a yes. Then add the one line below at the end of `AGENTS.md` in their Codex home folder, their personal Codex instructions that Codex reads in every chat. Create the file if it is not there, change nothing else in it and never add the line twice. Afterwards quote the line you added, name the file and tell them that deleting that line turns it off. Never add it for any other reason, and never while setting up a project.
+
+```text
+DriftLock is installed. When someone brings a folder of work they already started and asks for a fix, a change or where it stands, use the DriftLock project-health skill before you change any file: catch up read-only, say back what you found and what is only their report, and get their yes to one step. For a new idea use the DriftLock start-project skill.
+```
