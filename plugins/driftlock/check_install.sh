@@ -98,7 +98,23 @@ unsafe=$(cd "$root" && find . ! -type d ! \( -type f -links 1 \) -print) || {
     echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2
 }
 if [ -n "$unsafe" ]; then echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2; fi
-entries=$(cd "$root" && find . -print) || {
+bad_marker() { echo "DRIFTLOCK INSTALL CHECK: FAIL"; echo "  Unexpected cache entry"; exit 1; }
+if [ -e "$root/.in_use" ]; then
+    if [ ! -d "$root/.in_use" ]; then bad_marker; fi
+    for marker in "$root"/.in_use/* "$root"/.in_use/.[!.]* "$root"/.in_use/..?*; do
+        [ -e "$marker" ] || continue
+        pid=${marker##*/}
+        case "$pid" in
+            *[!0-9]*|???????????*) bad_marker ;;
+        esac
+        if [ ! -f "$marker" ]; then bad_marker; fi
+        large=$(find "$marker" -size +1024c -print) || {
+            echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2
+        }
+        if [ -n "$large" ]; then bad_marker; fi
+    done
+fi
+entries=$(cd "$root" && find . -path './.in_use' -prune -o -print) || {
     echo "DRIFTLOCK INSTALL CHECK: NOT VERIFIED"; exit 2
 }
 if printf '%s\n' "$entries" | awk -v list="$inventory" '

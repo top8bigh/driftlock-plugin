@@ -88,6 +88,17 @@ function Test-DriftLockDirectory([string]$dir, [string]$prefix) {
         if (($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $entry.LinkType) {
             throw 'Linked item'
         }
+        if ($path -ceq '.in_use' -and $entry.PSIsContainer) {
+            foreach ($marker in Get-ChildItem -Force -LiteralPath $entry.FullName -ErrorAction Stop) {
+                if (($marker.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $marker.LinkType) {
+                    throw 'Linked process marker'
+                }
+                if ($marker.PSIsContainer -or $marker.Name -cnotmatch '\A[0-9]{1,10}\z' -or $marker.Length -gt 1024) {
+                    $bad.Add('Unexpected cache entry')
+                }
+            }
+            continue
+        }
         if ($entry.PSIsContainer) {
             if (-not ($inventory | Where-Object { $_.StartsWith($path + '/', [StringComparison]::Ordinal) })) {
                 $bad.Add('Unlisted directory')
