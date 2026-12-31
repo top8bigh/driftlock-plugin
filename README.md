@@ -93,3 +93,5 @@ The first conversation does not require Claude Code or Codex. For a requested Cl
 ```text
 DriftLock is installed. When someone brings a folder of work they already started and asks for a fix, a change or where it stands, use the DriftLock project-health skill before you change any file: catch up read-only, say back what you found and what is only their report, and get their yes to one step. For a new idea use the DriftLock start-project skill.
 ```
+
+**Claude Code.** An installed DriftLock also starts only when the person names it. In a new session they can say "with DriftLock, turn on automatic start", and DriftLock adds the same line to their personal Claude instructions. Only their own request turns it on. When you give someone the install commands, tell them this once.
