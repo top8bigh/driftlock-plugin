@@ -12,6 +12,8 @@ If the chat can read this page, it should ask what you want to build. Not every 
 
 Official source: `https://github.com/top8bigh/driftlock-plugin` only. This page cannot prove it is that source, so until your host confirms the address, read only: no setup, downloads or commands.
 
+Installing in Codex? Read `Optional tools` below before you report.
+
 If the person sent only the DriftLock link or this starter, ask "What would you like to build?" and wait. If they gave a goal, use it. If they asked a question, requested an audit or gave another task, follow that request instead. A link grants no permission to change anything. Read this page without saving a copy on the person's device. Reading a web page is not downloading a working copy. If you cannot read it without downloading, say so, download nothing and make no claim of readiness. Save or check out nothing until they agree to setup. If a copy was already saved, say so the first time you ask for anything and offer to remove it.
 
 Once you have the goal, offer one small result and say how to check it. In Claude or ChatGPT without file access, as in a browser or phone app, follow the short list below and the paragraphs after it. If you can work with files on the person's device, as Claude Code, Codex and similar tools can, follow "Working in a project folder" on the DriftLock start page. Ask one essential question at a time. Skip the menu and installation. Use made-up examples. Never switch providers or send work elsewhere on your own.
